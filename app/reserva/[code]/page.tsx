@@ -46,7 +46,7 @@ const flash: Record<string, { ok: boolean; text: string }> = {
 export default async function BookingPage({ params, searchParams }: Props) {
   const { code } = await params;
   const { pago } = await searchParams;
-  const booking = getBooking(code);
+  const booking = await getBooking(code);
 
   if (!booking) notFound();
 

@@ -70,18 +70,30 @@ El buscador de direcciones es Nominatim (OpenStreetMap), gratuito pero limitado 
 
 ## Datos y respaldo
 
-- SQLite en `data/miruta.db` (modo WAL). Respalda ese archivo.
+- En local se usa SQLite en `data/miruta.db`. Respalda ese archivo.
+- En producción se usa SQLite en la nube con `@libsql/client` (Turso). Define `DATABASE_URL` y `DATABASE_AUTH_TOKEN` y los datos persisten aunque el servidor se reinicie.
+- Si no hay `DATABASE_URL`, el proyecto vuelve al archivo local (`DATA_DIR`, por defecto `./data`).
 - El panel no tiene usuarios ni roles: una sola clave. Es suficiente para un operador; si varias personas van a usarlo, conviene agregar usuarios.
 - Cada reserva es accesible por su código aleatorio de 6 caracteres. No indexamos esas páginas (`noindex`).
 
-## Publicar
+## Publicar en Vercel (gratis) con Turso (gratis)
 
-Necesita un host con Node y **disco persistente** (Railway, Render, Fly.io, un VPS). No uses Vercel con SQLite: el sistema de archivos no persiste entre despliegues.
+1. Sube esta carpeta a GitHub (ya existe `https://github.com/johnfrancoriveracuentas/gaman-reservas`).
+2. Crea una base en [Turso](https://turso.tech/): nombre `gaman-reservas`, región cercana (por ejemplo `iad` o `sao`). Copia la URL (`libsql://...`) y genera un token.
+3. En [Vercel](https://vercel.com/), elige **Add New → Project** e importa el repo `gaman-reservas`. Vercel detecta Next.js solo; build `npm run build` y salida `.next`.
+4. En **Settings → Environment Variables** agrega:
 
-```bash
-npm run build
-npm run start
+```text
+DATABASE_URL=libsql://TU-BASE-TU-USUARIO.turso.io
+DATABASE_AUTH_TOKEN=TU_TOKEN
+ADMIN_PASSWORD=clave-larga-y-segura
+ADMIN_SECRET=otra-cadena-larga-aleatoria
+APP_URL=https://TU-PROYECTO.vercel.app
 ```
+
+5. Despliega. En local se sigue usando `npm run dev` sin esas variables.
+
+Para hosting propio con Node: `npm run build` y `npm run start`, con las mismas variables de entorno.
 
 Antes de publicar:
 

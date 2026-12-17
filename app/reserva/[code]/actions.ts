@@ -14,7 +14,7 @@ export async function reportPayment(formData: FormData) {
     .replace(/[^\w-]/g, "")
     .slice(0, 40);
 
-  const booking = getBooking(code);
+  const booking = await getBooking(code);
   if (!booking) redirect("/");
 
   const headerList = await headers();
@@ -34,7 +34,7 @@ export async function reportPayment(formData: FormData) {
     redirect(`/reserva/${code}`);
   }
 
-  updateBooking(code, {
+  await updateBooking(code, {
     paymentStatus: "pending",
     paymentProvider: method,
     paymentRef: ref || null,

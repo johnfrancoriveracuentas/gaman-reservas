@@ -37,7 +37,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   await requireAdmin();
   const { status } = await searchParams;
   const filter = status && statuses.includes(status as BookingStatus) ? (status as BookingStatus) : undefined;
-  const bookings = listBookings(filter);
+  const bookings = await listBookings(filter);
 
   return (
     <main className="container page">

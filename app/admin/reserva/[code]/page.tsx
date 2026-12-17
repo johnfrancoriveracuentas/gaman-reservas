@@ -32,7 +32,7 @@ export default async function AdminBookingPage({ params, searchParams }: Props) 
   await requireAdmin();
   const { code } = await params;
   const { ok, error } = await searchParams;
-  const booking = getBooking(code);
+  const booking = await getBooking(code);
   if (!booking) notFound();
 
   const waMessage = `Hola ${booking.customer_name}, te escribimos de ${site.name} por tu reserva ${booking.code}: ${booking.origin} a ${booking.destination}, ${formatDate(booking.pickup_at)}.`;

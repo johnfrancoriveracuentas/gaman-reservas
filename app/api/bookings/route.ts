@@ -75,7 +75,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    const booking = createBooking({
+    const booking = await createBooking({
       roundTrip: value.roundTrip,
       origin: value.origin,
       destination: value.destination,

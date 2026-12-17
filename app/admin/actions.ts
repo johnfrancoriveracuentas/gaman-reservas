@@ -38,7 +38,7 @@ export async function saveBookingAction(formData: FormData) {
   const paymentRef = String(formData.get("paymentRef") ?? "").trim().slice(0, 40);
   const adminNotes = String(formData.get("adminNotes") ?? "").trim().slice(0, 1000);
 
-  const booking = updateBooking(code, {
+  const booking = await updateBooking(code, {
     priceCents,
     status: BOOKING_STATUSES.includes(status as BookingStatus) ? (status as BookingStatus) : undefined,
     paymentStatus: PAYMENT_STATUSES.includes(paymentStatus as PaymentStatus)
