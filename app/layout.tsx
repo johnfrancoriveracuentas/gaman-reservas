@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.appUrl || "http://localhost:3000"),
   title: `${site.name}, traslados privados en ${site.city}`,
   description: `Reserva tu traslado privado en ${site.city} con precio cerrado antes de subir. Pago con Yape o Plin y coordinación por WhatsApp.`,
+  alternates: { canonical: "/" },
   openGraph: {
     title: `${site.name}, traslados privados en ${site.city}`,
     description: "Cotiza, reserva y paga tu traslado con Yape o Plin.",

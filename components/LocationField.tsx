@@ -34,6 +34,7 @@ export function LocationField({
   full = false,
 }: Props) {
   const listId = useId();
+  const inputId = useId();
   const [results, setResults] = useState<PlacePoint[]>([]);
   const [open, setOpen] = useState(false);
   const [searching, setSearching] = useState(false);
@@ -101,9 +102,10 @@ export function LocationField({
 
   return (
     <div className={full ? "loc field field--full" : "loc field"}>
-      <span>{label}</span>
+      <label htmlFor={inputId}>{label}</label>
       <div className="loc__row">
         <input
+          id={inputId}
           value={value}
           onChange={(event) => {
             const next = event.target.value;
