@@ -42,25 +42,25 @@ export function priceTrip(input: PriceInput): PriceResult {
   const distanceKm = Math.max(0, input.distanceKm);
   const durationMin = Math.max(0, input.durationMin);
 
-  lines.push({ label: "Tarifa base", cents: pricing.baseCents });
+  lines.push({ label: "Reserva de horario y coordinación", cents: pricing.baseCents });
 
   const distanceCents = Math.round(distanceKm * pricing.perKmCents);
   lines.push({
-    label: `Recorrido (${distanceKm.toFixed(1)} km)`,
+    label: `Recorrido privado (${distanceKm.toFixed(1)} km)`,
     cents: distanceCents,
   });
 
   const timeCents = Math.round(durationMin * pricing.perMinCents);
   if (timeCents > 0) {
     lines.push({
-      label: `Tiempo estimado (${Math.round(durationMin)} min)`,
+      label: `Tiempo de servicio reservado (${Math.round(durationMin)} min)`,
       cents: timeCents,
     });
   }
 
   if (input.roundTrip) {
     const extra = Math.round((distanceCents + timeCents) * (pricing.roundTripFactor - 1));
-    lines.push({ label: "Ida y vuelta (tarifa de ruta de regreso incluida)", cents: extra });
+    lines.push({ label: "Ruta de regreso (tarifa preferencial ida y vuelta)", cents: extra });
   }
 
   const subtotal = lines.reduce((sum, line) => sum + line.cents, 0);
@@ -68,13 +68,13 @@ export function priceTrip(input: PriceInput): PriceResult {
   const nightSurcharge = isNight(input.pickupAt);
   if (nightSurcharge) {
     lines.push({
-      label: `Recargo nocturno (${pricing.nightSurchargePct}%)`,
+      label: `Servicio nocturno (${pricing.nightSurchargePct}%, 10 pm a 6 am)`,
       cents: Math.round((subtotal * pricing.nightSurchargePct) / 100),
     });
   }
 
   if (input.airport) {
-    lines.push({ label: "Recargo aeropuerto", cents: pricing.airportFeeCents });
+    lines.push({ label: "Coordinación de recojo en aeropuerto", cents: pricing.airportFeeCents });
   }
 
   const gross = lines.reduce((sum, line) => sum + line.cents, 0);

@@ -4,28 +4,32 @@ import { formatMoney } from "@/lib/format";
 
 const faqs = [
   {
-    q: "?El precio puede cambiar al final del viaje?",
+    q: "¿El precio puede cambiar al final del viaje?",
     a: "El precio que ves se calcula con la ruta que indicas. Si agregas paradas, cambias el destino o el recojo se mueve, te avisamos el ajuste por WhatsApp antes de continuar.",
   },
   {
-    q: "?C?mo coordino un cambio o una cancelaci?n?",
-    a: "Escr?benos por WhatsApp con tu c?digo de reserva. Revisamos el cambio con el conductor y te confirmamos la nueva hora o la anulaci?n antes del recojo.",
+    q: "¿Cómo coordino un cambio o una cancelación?",
+    a: "Escríbenos por WhatsApp con tu código de reserva. Revisamos el cambio con el conductor y te confirmamos la nueva hora o la anulación antes del recojo.",
   },
   {
-    q: "?Qu? pasa si mi vuelo se retrasa?",
-    a: "D?janos el n?mero de vuelo en las notas de la reserva y av?sanos por WhatsApp si aterrizas tarde. Ajustamos la hora de recojo con el conductor.",
+    q: "¿Qué pasa si mi vuelo se retrasa?",
+    a: "Déjanos el número de vuelo en las notas de la reserva y avísanos por WhatsApp si aterrizas tarde. Ajustamos la hora de recojo con el conductor.",
   },
   {
-    q: "?Cu?ntas personas y maletas entran?",
-    a: `Hasta ${maxPassengers} pasajeros y 6 maletas por reserva. Si llevas equipaje especial, silla para ni?o o un grupo m?s grande, escr?benos antes para asignar el veh?culo correcto.`,
+    q: "¿Cuántas personas y maletas entran?",
+    a: `Hasta ${maxPassengers} pasajeros y 6 maletas por reserva, ideal para un sedán cómodo (Nissan Tiida). Si llevas equipaje especial o necesitas varias paradas, escríbenos antes para coordinarlo.`,
   },
   {
-    q: "?Viajan fuera de Lima?",
-    a: "S?. Ind?canos origen, destino y fecha por WhatsApp y cotizamos la ruta, incluidas otras ciudades y aeropuertos del pa?s.",
+    q: "¿Puedo hacer varias paradas?",
+    a: "Sí. Indícalo en las notas de la reserva (por ejemplo: recoger a alguien o hacer una parada rápida). Si la ruta cambia, te confirmamos el ajuste por WhatsApp antes de salir.",
   },
   {
-    q: "?Puedo pagar con tarjeta o en efectivo?",
-    a: "No. Trabajamos solo con Yape y Plin para que puedas pagar f?cil desde tu celular. Pagas y nos dejas el n?mero de operaci?n al confirmar.",
+    q: "¿Viajan fuera de Lima?",
+    a: "Sí. Indícanos origen, destino y fecha por WhatsApp y cotizamos la ruta, incluidas otras ciudades y aeropuertos del país.",
+  },
+  {
+    q: "¿Puedo pagar con tarjeta o en efectivo?",
+    a: "No. Trabajamos solo con Yape y Plin para que puedas pagar fácil desde tu celular. Pagas y nos dejas el número de operación al confirmar.",
   },
 ];
 
@@ -39,7 +43,7 @@ export default function Home() {
             {site.name}
           </a>
           <nav className="top__nav" aria-label="Principal">
-            <a href="#como">C?mo funciona</a>
+            <a href="#como">Cómo funciona</a>
             <a href="#tarifas">Tarifas</a>
             <a href="#pagos">Pagos</a>
             <a href="#preguntas">Preguntas</a>
@@ -62,7 +66,7 @@ export default function Home() {
               <p className="hero__eyebrow">Servicio privado en Lima y alrededores</p>
               <h1>Tu traslado, sin sorpresas.</h1>
               <p className="lead">
-                Precio cerrado antes de subir. Un conductor reservado para ti, puntual y con coordinaci?n directa por WhatsApp.
+                Precio cerrado antes de subir. Un conductor reservado para ti, puntual y con coordinación directa por WhatsApp.
               </p>
               <ul className="hero__facts">
                 <li>
@@ -102,7 +106,7 @@ export default function Home() {
             <article className="step">
               <p className="step__n">03</p>
               <h3>Viaja tranquilo</h3>
-              <p>Tu horario queda separado para ti. Pagas con Yape o Plin y nos env?as el n?mero de operaci?n.</p>
+              <p>Tu horario queda separado para ti. Pagas con Yape o Plin y nos envías el número de operación.</p>
             </article>
           </div>
         </section>
@@ -111,7 +115,7 @@ export default function Home() {
           <div className="section__head">
             <h2>Un precio claro, con sentido</h2>
             <p>
-              No es una tarifa gen?rica: calculamos tu ruta real para darte un precio justo y cerrado antes de confirmar.
+              No es una tarifa genérica: calculamos tu ruta real para darte un precio justo y cerrado antes de confirmar.
             </p>
           </div>
           <div className="tariff-grid">
@@ -122,7 +126,7 @@ export default function Home() {
                   <h3>{formatMoney(pricing.baseCents)}</h3>
                   <span>Base</span>
                 </div>
-                <p>Separa tu servicio y cubre la coordinaci?n de tu recojo puntual.</p>
+                <p>Separa tu servicio y cubre la coordinación de tu recojo puntual.</p>
               </article>
               <article className="tariff-card">
                 <p className="tariff-card__eyebrow">Ruta real</p>
@@ -138,19 +142,20 @@ export default function Home() {
                   <h3>Solo para ti</h3>
                   <span>Sin compartir</span>
                 </div>
-                <p>El veh?culo y el horario se reservan para tu viaje, con espacio para pasajeros y equipaje.</p>
+                <p>Viajas en un sedán Nissan Tiida cómodo y reservado para ti, con espacio para pasajeros y equipaje.</p>
               </article>
             </div>
             <div className="tariff-note">
               <p className="tariff-note__title">Condiciones claras</p>
               <ul className="tariff-note__list">
-                <li><strong>Horario nocturno (22:00 a 06:00):</strong> +{pricing.nightSurchargePct}% por coordinaci?n fuera de horario habitual.</li>
+                <li><strong>Horario nocturno (22:00 a 06:00):</strong> +{pricing.nightSurchargePct}% por coordinación fuera de horario habitual.</li>
                 <li><strong>Recojo o llegada en aeropuerto:</strong> +{formatMoney(pricing.airportFeeCents)} por acceso y espera de zona aeroportuaria.</li>
                 <li><strong>Ida y vuelta:</strong> se considera la ruta de regreso con una tarifa preferencial (no se cobra el doble completo).</li>
-                <li><strong>Tarifa m?nima:</strong> {formatMoney(pricing.minCents)} para cubrir traslados cortos.</li>
+                <li><strong>Varias paradas o puntos:</strong> se pueden coordinar; si la ruta cambia, te confirmamos el ajuste antes de salir.</li>
+                <li><strong>Tarifa mínima:</strong> {formatMoney(pricing.minCents)} para cubrir traslados cortos.</li>
               </ul>
               <p className="tariff-note__small">
-                El c?lculo usa la ruta en auto y puede variar por tr?fico, peajes o paradas extra. Cualquier cambio se avisa antes de confirmar.
+                El cálculo usa la ruta en auto y puede variar por tráfico, peajes o paradas extra. Cualquier cambio se avisa antes de confirmar.
               </p>
             </div>
           </div>
@@ -160,7 +165,7 @@ export default function Home() {
           <div className="section__head">
             <h2>Paga con Yape o Plin</h2>
             <p>
-              Sin tarjeta, sin POS y sin comisi?n por reserva. Al confirmar te mostramos el n?mero, el
+              Sin tarjeta, sin POS y sin comisión por reserva. Al confirmar te mostramos el número, el
               titular y el monto exacto.
             </p>
           </div>
@@ -168,23 +173,23 @@ export default function Home() {
             <article className="pay">
               <h3>Yape</h3>
               <p>
-                Transfiere al n?mero <strong>{payment.yape}</strong> a nombre de {payment.holder}. Deja tu
-                c?digo de reserva en el mensaje.
+                Transfiere al número <strong>{payment.yape}</strong> a nombre de {payment.holder}. Deja tu
+                código de reserva en el mensaje.
               </p>
               <span className="pay__tag pay__tag--on">Disponible</span>
             </article>
             <article className="pay">
               <h3>Plin</h3>
               <p>
-                Mismo n?mero y mismo titular, desde la app de tu banco. Sirve para cualquier billetera
+                Mismo número y mismo titular, desde la app de tu banco. Sirve para cualquier billetera
                 afiliada a Plin.
               </p>
               <span className="pay__tag pay__tag--on">Disponible</span>
             </article>
             <article className="pay">
-              <h3>Confirmaci?n</h3>
+              <h3>Confirmación</h3>
               <p>
-                Despu?s de pagar, registra el n?mero de operaci?n en tu reserva. Lo revisamos y te
+                Después de pagar, registra el número de operación en tu reserva. Lo revisamos y te
                 confirmamos por WhatsApp.
               </p>
               <span className="pay__tag">Manual</span>
@@ -195,7 +200,7 @@ export default function Home() {
         <section className="section section--last container" id="preguntas">
           <div className="section__head">
             <h2>Preguntas frecuentes</h2>
-            <p>Lo que suelen preguntarnos antes de reservar. Si falta algo, escr?benos por WhatsApp.</p>
+            <p>Lo que suelen preguntarnos antes de reservar. Si falta algo, escríbenos por WhatsApp.</p>
           </div>
           <div className="faq">
             {faqs.map((item) => (
@@ -222,7 +227,7 @@ export default function Home() {
                 {site.name}
               </a>
               <p className="footer__blurb">
-                Traslados privados en {site.city} con precio cerrado, confirmaci?n por WhatsApp y pago con
+                Traslados privados en {site.city} con precio cerrado, confirmación por WhatsApp y pago con
                 Yape o Plin.
               </p>
               <p className="footer__blurb">{site.hours}</p>
@@ -260,7 +265,7 @@ export default function Home() {
           </div>
           <div className="footer__legal">
             <span>
-              ? {new Date().getFullYear()} {site.name}. {site.address}.
+              © {new Date().getFullYear()} {site.name}. {site.address}.
             </span>
             <span>Las tarifas mostradas son estimados y se confirman antes del viaje.</span>
           </div>

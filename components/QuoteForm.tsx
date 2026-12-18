@@ -49,6 +49,7 @@ export function QuoteForm() {
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
+  const [extraStops, setExtraStops] = useState("");
   const [notes, setNotes] = useState("");
   const [quote, setQuote] = useState<Quote | null>(null);
   const [manual, setManual] = useState(false);
@@ -142,7 +143,7 @@ export function QuoteForm() {
           customerName,
           customerPhone,
           customerEmail,
-          notes,
+          notes: [extraStops.trim() ? `Paradas/puntos: ${extraStops.trim()}` : "", notes.trim()].filter(Boolean).join(" | "),
           distanceKm: quote?.distanceKm ?? null,
           durationMin: quote?.durationMin ?? null,
           originLat: originPoint?.lat ?? null,
@@ -322,7 +323,7 @@ export function QuoteForm() {
                   ))}
                 </div>
                 <p className="quote__fineprint">
-                  Incluye la coordinación de tu recojo y un horario reservado solo para ti. Si cambias ruta, paradas o horario, lo confirmamos por WhatsApp antes de salir.
+                  Incluye la coordinación de tu recojo y un horario reservado solo para ti. Si agregas paradas o cambia la ruta, lo confirmamos por WhatsApp antes de salir.
                 </p>
               </div>
             ) : (
@@ -382,11 +383,19 @@ export function QuoteForm() {
                 />
               </label>
               <label className="field">
-                <span>Notas para el conductor (opcional)</span>
+                <span>Paradas o puntos adicionales (opcional)</span>
+                <input
+                  value={extraStops}
+                  onChange={(event) => setExtraStops(event.target.value)}
+                  placeholder="Ej.: recoger a alguien, hacer una parada rápida"
+                />
+              </label>
+              <label className="field field--full">
+                <span>Detalles para el conductor (opcional)</span>
                 <textarea
                   value={notes}
                   onChange={(event) => setNotes(event.target.value)}
-                  placeholder="Número de vuelo, dirección exacta, silla para niño…"
+                  placeholder="Número de vuelo, referencia exacta, silla para niño, equipaje especial..."
                   rows={2}
                 />
               </label>
@@ -406,7 +415,7 @@ export function QuoteForm() {
             <p className="quote__hint">
               {manual
                 ? "Te escribimos por WhatsApp con el precio, la disponibilidad y el número para pagar."
-                : "Reservas ahora y pagas con Yape o Plin. El número aparece en el siguiente paso."}
+                : "Reservas ahora y pagas con Yape o Plin. Si agregas paradas o cambia la ruta, te confirmamos el ajuste por WhatsApp."}
             </p>
           </form>
         )}

@@ -51,10 +51,10 @@ export function MapPicker({ open, title, initial, onClose, onConfirm }: Props) {
       if (res.ok && data.ok && data.point) {
         setPoint({ lat, lon, label: data.point.label });
       } else {
-        setError("El punto qued? marcado, pero no pudimos leer la direcci?n. Puedes escribirla t?.");
+        setError("El punto quedó marcado, pero no pudimos leer la dirección. Puedes escribirla tú.");
       }
     } catch {
-      setError("El punto qued? marcado, pero no pudimos leer la direcci?n. Puedes escribirla t?.");
+      setError("El punto quedó marcado, pero no pudimos leer la dirección. Puedes escribirla tú.");
     } finally {
       setBusy(false);
     }
@@ -85,13 +85,13 @@ export function MapPicker({ open, title, initial, onClose, onConfirm }: Props) {
             fit={false}
           />
           <p className="map-modal__tip">
-            Toca el mapa para marcar el punto exacto. En celular, pellizca para acercar; en computadora, usa los botones + y ?.
+            Toca el mapa para marcar el punto exacto. En celular, pellizca para acercar; en computadora, usa los botones + y -.
           </p>
         </div>
 
         <div className="map-modal__foot">
           <div className="map-modal__address">
-            <span>{busy ? "Buscando la direcci?n..." : "Direcci?n del punto"}</span>
+            <span>{busy ? "Buscando la dirección..." : "Dirección del punto"}</span>
             <input
               value={point?.label ?? ""}
               onChange={(event) =>
@@ -100,7 +100,7 @@ export function MapPicker({ open, title, initial, onClose, onConfirm }: Props) {
                 )
               }
               placeholder="Toca el mapa o escribe una referencia"
-              aria-label="Direcci?n del punto marcado"
+              aria-label="Dirección del punto marcado"
             />
             {error ? <p className="map-modal__error">{error}</p> : null}
           </div>
