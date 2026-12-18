@@ -49,12 +49,22 @@ export function MapCanvas({
 
     void import("leaflet").then((L) => {
       if (cancelled || !containerRef.current) return;
+      const coarsePointer = window.matchMedia?.("(pointer: coarse)").matches ?? false;
       map = L.map(containerRef.current, {
         center: center ?? LIMA_CENTER,
         zoom,
         zoomControl: true,
+        // Desktop: avoid hijacking page scroll with the mouse wheel.
+        // Touch devices: allow natural pinch/gesture zoom.
         scrollWheelZoom: false,
+        touchZoom: true,
+        dragging: true,
       });
+      // On touch-first devices, allow two-finger gesture zoom naturally;
+      // keep wheel zoom off everywhere to prevent accidental page-scroll capture.
+      if (coarsePointer) {
+        map.touchZoom.enable();
+      }
       L.tileLayer(TILE_URL, {
         attribution: TILE_ATTRIBUTION,
         maxZoom: 19,

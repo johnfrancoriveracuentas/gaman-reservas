@@ -60,7 +60,7 @@ export function priceTrip(input: PriceInput): PriceResult {
 
   if (input.roundTrip) {
     const extra = Math.round((distanceCents + timeCents) * (pricing.roundTripFactor - 1));
-    lines.push({ label: "Ida y vuelta (×1.8)", cents: extra });
+    lines.push({ label: "Ida y vuelta (tarifa de ruta de regreso incluida)", cents: extra });
   }
 
   const subtotal = lines.reduce((sum, line) => sum + line.cents, 0);
@@ -81,7 +81,7 @@ export function priceTrip(input: PriceInput): PriceResult {
   let totalCents = roundToHalfSol(gross);
 
   if (totalCents < pricing.minCents) {
-    lines.push({ label: "Ajuste a tarifa mínima", cents: pricing.minCents - totalCents });
+    lines.push({ label: "Ajuste a tarifa mínima de servicio", cents: pricing.minCents - totalCents });
     totalCents = pricing.minCents;
   }
 

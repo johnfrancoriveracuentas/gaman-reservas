@@ -198,7 +198,7 @@ export function QuoteForm() {
             <div className="cells cells--2">
               <LocationField
                 label="Desde"
-                placeholder="Aeropuerto Jorge Chávez"
+                placeholder="Aeropuerto Jorge Chávez, Callao"
                 value={origin}
                 point={originPoint}
                 onChange={setOrigin}
@@ -253,18 +253,24 @@ export function QuoteForm() {
               </label>
             </div>
 
+            <div className="quote__trust" aria-label="Beneficios">
+              <span>Precio cerrado</span>
+              <span>Servicio privado</span>
+              <span>Sin comisión por reserva</span>
+            </div>
+
             {error ? (
               <div className="quote__error" role="alert">
                 {error}
                 <button type="button" className="btn btn--small btn--block mt-sm" onClick={requestManual}>
-                  Pedir cotización manual
+                  Pedir cotización por WhatsApp
                 </button>
               </div>
             ) : null}
 
             <div className="quote__actions">
               <button type="submit" className="btn btn--ink btn--block" disabled={loading}>
-                {loading ? "Calculando…" : "Ver precio"}
+                {loading ? "Calculando ruta..." : "Ver mi precio"}
               </button>
             </div>
             <p className="quote__hint">
@@ -303,9 +309,10 @@ export function QuoteForm() {
             {quote ? (
               <div className="quote__result" aria-live="polite">
                 <div className="quote__result-label">
-                  Precio estimado. {quote.distanceKm.toFixed(1)} km, aprox. {Math.round(quote.durationMin)} min.
+                  Tu precio estimado · ruta verificada de {quote.distanceKm.toFixed(1)} km, aprox. {Math.round(quote.durationMin)} min.
                 </div>
                 <div className="quote__price">{money.format(quote.priceCents / 100)}</div>
+                <p className="quote__price-note">Precio cerrado para este servicio privado. Sin comisión por reserva.</p>
                 <div className="breakdown">
                   {quote.lines.map((line) => (
                     <div key={line.label}>
@@ -314,6 +321,9 @@ export function QuoteForm() {
                     </div>
                   ))}
                 </div>
+                <p className="quote__fineprint">
+                  Incluye la coordinación de tu recojo y un horario reservado solo para ti. Si cambias ruta, paradas o horario, lo confirmamos por WhatsApp antes de salir.
+                </p>
               </div>
             ) : (
               <div className="quote__result">
@@ -390,7 +400,7 @@ export function QuoteForm() {
 
             <div className="quote__actions">
               <button type="submit" className="btn btn--ink btn--block" disabled={loading}>
-                {loading ? "Guardando…" : manual ? "Enviar solicitud" : "Confirmar reserva"}
+                {loading ? "Guardando..." : manual ? "Enviar solicitud" : "Confirmar reserva"}
               </button>
             </div>
             <p className="quote__hint">
@@ -404,4 +414,3 @@ export function QuoteForm() {
     </div>
   );
 }
-
