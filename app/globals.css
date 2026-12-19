@@ -1984,26 +1984,25 @@ body {
 }
 
 
-/* ---------- animated route scene ---------- */
+
+/* ---------- animated route scene (real map) ---------- */
 .scene {
   margin-top: clamp(24px, 3vw, 48px);
 }
 .scene__card {
   display: grid;
-  grid-template-columns: minmax(240px, 320px) 1fr;
+  grid-template-columns: minmax(260px, 340px) 1fr;
   gap: 24px;
-  align-items: center;
+  align-items: stretch;
   padding: 28px;
-  background: linear-gradient(135deg, rgba(198, 46, 75, 0.05), rgba(255, 255, 255, 0.92) 45%), #ffffff;
+  background: linear-gradient(135deg, rgba(198, 46, 75, 0.05), rgba(255, 255, 255, 0.95) 45%), #ffffff;
   border: 1px solid rgba(29, 29, 31, 0.16);
   border-top: 3px solid var(--color-accent);
   border-radius: 24px;
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.09);
   overflow: hidden;
 }
-.scene__intro {
-  min-width: 0;
-}
+.scene__intro { min-width: 0; display: flex; flex-direction: column; }
 .scene__eyebrow {
   display: inline-block;
   font-family: var(--font-outlier);
@@ -2016,7 +2015,7 @@ body {
 .scene__intro h2 {
   margin-top: 10px;
   font-size: clamp(1.5rem, 2.4vw, 2.15rem);
-  max-width: 18ch;
+  max-width: 16ch;
 }
 .scene__intro p {
   margin-top: 12px;
@@ -2041,6 +2040,7 @@ body {
   cursor: pointer;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
   transition: transform 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+  width: fit-content;
 }
 .scene__toggle:hover {
   transform: translateY(-1px);
@@ -2048,160 +2048,112 @@ body {
   color: var(--color-accent);
   box-shadow: 0 8px 20px rgba(198, 46, 75, 0.14);
 }
-.scene__toggle span {
+.scene__toggle span { color: var(--color-accent); font-size: 0.8rem; }
+
+.scene__points { display: grid; gap: 10px; margin-top: 20px; }
+.scene-point {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(29, 29, 31, 0.1);
+  border-radius: 14px;
+  background: #fbfbfd;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease, background 180ms ease;
+}
+.scene-point:hover, .scene-point:focus-visible, .scene-point.is-active {
+  border-color: rgba(198, 46, 75, 0.45);
+  background: #ffffff;
+  box-shadow: 0 6px 16px rgba(198, 46, 75, 0.08);
+  transform: translateY(-1px);
+  outline: none;
+}
+.scene-point__n {
+  flex: 0 0 auto;
+  width: 26px; height: 26px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid rgba(198, 46, 75, 0.35);
   color: var(--color-accent);
-  font-size: 0.8rem;
+  font-size: 12px; font-weight: 800;
 }
-.scene__hint {
-  margin-top: 10px;
-  font-size: 0.75rem;
-  color: var(--color-muted);
-}
+.scene-point.is-active .scene-point__n { background: var(--color-accent); color: #fff; border-color: var(--color-accent); }
+.scene-point__text { display: grid; gap: 2px; min-width: 0; }
+.scene-point__text strong { font-size: 0.88rem; color: var(--color-ink); }
+.scene-point__text span { font-size: 0.78rem; color: var(--color-muted); line-height: 1.35; }
+
 .scene__visual {
   position: relative;
   min-width: 0;
-  border: 1px solid rgba(29, 29, 31, 0.14);
+  min-height: 420px;
+  border: 1px solid rgba(29, 29, 31, 0.16);
   border-radius: 18px;
-  background: radial-gradient(circle at 70% 18%, rgba(198, 46, 75, 0.09), transparent 55%), #fafafc;
   overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.5);
+  background: #e9ecef;
 }
-.scene__visual svg {
-  display: block;
-  width: 100%;
-  height: auto;
+.scene__map {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
 }
-.scene__grid path {
-  fill: none;
-  stroke: rgba(29, 29, 31, 0.06);
-  stroke-width: 1;
+.scene-car-icon { background: transparent; border: 0; }
+.scene-car { width: 64px; height: 34px; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.35)); transform-origin: center center; transition: transform 120ms linear; }
+.scene-car img { display: block; width: 64px; height: 34px; pointer-events: none; user-select: none; }
+
+.scene-stop { background: transparent; border: 0; }
+.scene-stop__dot {
+  display: flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 2px solid var(--color-accent);
+  color: var(--color-accent);
+  font: 700 12px var(--font-outlier);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.18);
 }
-.scene__route {
-  stroke: url(#sceneRoute);
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-.scene__route-flow {
-  stroke: rgba(198, 46, 75, 0.6);
-  stroke-width: 3;
-  stroke-dasharray: 10 16;
-  stroke-linecap: round;
-  animation: route-flow 1.1s linear infinite;
-}
-@keyframes route-flow {
-  to { stroke-dashoffset: -26; }
-}
-.scene__pin {
-  cursor: pointer;
-  outline: none;
-}
-.scene__pin-halo {
-  fill: rgba(198, 46, 75, 0.14);
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: pin-pulse 2.6s ease-out infinite;
-}
-.scene__pin.is-active .scene__pin-halo {
-  fill: rgba(198, 46, 75, 0.3);
-}
-.scene__pin-dot {
-  fill: #ffffff;
-  stroke: var(--color-accent);
-  stroke-width: 3;
-}
-.scene__pin.is-active .scene__pin-dot {
-  fill: var(--color-accent);
-}
-.scene__pin-index {
-  fill: var(--color-accent);
-  font: 700 9px var(--font-outlier);
-  pointer-events: none;
-}
-.scene__pin.is-active .scene__pin-index {
-  fill: #ffffff;
-}
-.scene__pin:focus-visible .scene__pin-dot {
-  stroke-width: 5;
-}
-@keyframes pin-pulse {
-  0% { transform: scale(0.6); opacity: 0.9; }
-  70% { transform: scale(1.6); opacity: 0; }
-  100% { opacity: 0; }
-}
-.scene__car {
-  animation: drive 11s linear infinite;
-}
-.scene__visual:hover .scene__car,
-.scene__visual.is-paused .scene__car {
-  animation-play-state: paused;
-}
-@keyframes drive {
-  0% { transform: translate(50px, 232px); }
-  28% { transform: translate(300px, 150px); }
-  50% { transform: translate(470px, 100px); }
-  73% { transform: translate(700px, 178px); }
-  100% { transform: translate(910px, 168px); }
-}
-.scene__car-shadow {
-  fill: rgba(29, 29, 31, 0.12);
-}
-.scene__car-body {
-  fill: var(--color-accent);
-}
-.scene__car-glass {
-  fill: #1d1d1f;
-  opacity: 0.82;
-}
-.scene__car-line {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.4);
-  stroke-width: 2;
-}
-.scene__car-wheel {
-  fill: #1d1d1f;
-}
-.scene__car-hub {
-  fill: #f5f5f7;
-}
-.scene__car-light {
-  fill: #ffd98a;
-  animation: light-pulse 2s ease-in-out infinite;
-}
-@keyframes light-pulse {
-  50% { opacity: 0.45; }
-}
+.scene-stop__dot--end { background: var(--color-accent); color: #fff; }
+
 .scene__status {
   position: absolute;
   left: 16px;
-  bottom: 14px;
+  bottom: 16px;
+  z-index: 500;
   display: inline-flex;
   align-items: center;
   gap: 8px;
   max-width: calc(100% - 32px);
-  padding: 8px 14px;
+  padding: 9px 14px;
   border: 1px solid rgba(29, 29, 31, 0.14);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.07);
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
   color: var(--color-muted);
   font-size: 0.78rem;
   backdrop-filter: blur(8px);
 }
-.scene__status strong {
-  color: var(--color-ink);
-}
+.scene__status strong { color: var(--color-ink); }
 .scene__status-dot {
   flex: 0 0 auto;
-  width: 7px;
-  height: 7px;
+  width: 8px; height: 8px;
   border-radius: 50%;
-  background: var(--color-accent);
-  box-shadow: 0 0 0 4px rgba(198, 46, 75, 0.12);
+  background: #28a745;
+  box-shadow: 0 0 0 4px rgba(40, 167, 69, 0.14);
 }
-@media (max-width: 900px) {
+.scene__visual.is-paused .scene__status-dot { background: #d0a43a; box-shadow: 0 0 0 4px rgba(208,164,58,0.16); }
+
+@media (max-width: 980px) {
   .scene__card { grid-template-columns: 1fr; padding: 22px; }
   .scene__intro h2 { max-width: none; }
+  .scene__visual { min-height: 360px; }
 }
 @media (max-width: 560px) {
-  .scene__card { padding: 18px; border-radius: 18px; }
-  .scene__status { font-size: 0.7rem; padding: 6px 10px; }
+  .scene__card { padding: 16px; border-radius: 18px; }
+  .scene__visual { min-height: 300px; }
+  .scene__status { font-size: 0.7rem; padding: 7px 10px; left: 10px; bottom: 10px; max-width: calc(100% - 20px); }
 }
