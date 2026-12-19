@@ -8,6 +8,8 @@ import { MapCanvas, type MapPoint } from "./MapCanvas";
 
 type PriceLine = { label: string; cents: number };
 
+type Stop = { id: string; value: string; point: MapPoint | null };
+
 type Quote = {
   priceCents: number;
   distanceKm: number;
@@ -17,6 +19,7 @@ type Quote = {
   destinationLabel: string;
   origin: MapPoint;
   destination: MapPoint;
+  stops: MapPoint[];
   geometry: Array<[number, number]>;
 };
 
@@ -24,6 +27,8 @@ const money = new Intl.NumberFormat(site.locale, {
   style: "currency",
   currency: site.currency,
 });
+
+const MAX_STOPS = 3;
 
 function todayInSiteZone(): string {
   return new Intl.DateTimeFormat("en-CA", {
@@ -34,6 +39,10 @@ function todayInSiteZone(): string {
   }).format(new Date());
 }
 
+function newStop(): Stop {
+  return { id: `s-${Math.random().toString(36).slice(2, 9)}`, value: "", point: null };
+}
+
 export function QuoteForm() {
   const router = useRouter();
   const [step, setStep] = useState<"quote" | "details">("quote");
@@ -42,6 +51,7 @@ export function QuoteForm() {
   const [destination, setDestination] = useState("");
   const [originPoint, setOriginPoint] = useState<MapPoint | null>(null);
   const [destinationPoint, setDestinationPoint] = useState<MapPoint | null>(null);
+  const [stops, setStops] = useState<Stop[]>([]);
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [passengers, setPassengers] = useState("1");
@@ -49,7 +59,6 @@ export function QuoteForm() {
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
-  const [extraStops, setExtraStops] = useState("");
   const [notes, setNotes] = useState("");
   const [quote, setQuote] = useState<Quote | null>(null);
   const [manual, setManual] = useState(false);
@@ -65,6 +74,26 @@ export function QuoteForm() {
 
   const pickupAt = `${date}T${time}`;
 
+  function activeStops() {
+    return stops.filter((s) => s.value.trim().length >= 3 || s.point);
+  }
+
+  function stopPayload() {
+    return activeStops().map((s) => ({
+      query: s.value.trim(),
+      lat: s.point?.lat ?? null,
+      lng: s.point?.lon ?? null,
+    }));
+  }
+
+  function updateStop(id: string, patch: Partial<Stop>) {
+    setStops((current) => current.map((s) => (s.id === id ? { ...s, ...patch } : s)));
+  }
+
+  function removeStop(id: string) {
+    setStops((current) => current.filter((s) => s.id !== id));
+  }
+
   async function requestQuote(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
@@ -78,6 +107,8 @@ export function QuoteForm() {
       return;
     }
 
+    const payloadStops = stopPayload();
+
     setLoading(true);
     try {
       const res = await fetch("/api/quote", {
@@ -88,6 +119,7 @@ export function QuoteForm() {
           destination,
           pickupAt,
           roundTrip,
+          stops: payloadStops,
           originLat: originPoint?.lat ?? null,
           originLng: originPoint?.lon ?? null,
           destinationLat: destinationPoint?.lat ?? null,
@@ -103,10 +135,21 @@ export function QuoteForm() {
       // Keep the verified route points so the map and the booking use them.
       if (data.origin) setOriginPoint(data.origin);
       if (data.destination) setDestinationPoint(data.destination);
+      if (Array.isArray(data.stops)) {
+        const resolved = data.stops;
+        setStops((current) => {
+          const next = activeStops();
+          return next.map((s, i) =>
+            resolved[i]
+              ? { ...s, value: resolved[i].label ?? s.value, point: resolved[i] }
+              : s,
+          );
+        });
+      }
       setManual(false);
       setStep("details");
     } catch {
-      setError("No pudimos calcular el precio. Revisa tu conexión o pide una cotización manual.");
+      setError("No pudimos calcular el precio. Revisa tu conexi?n o pide una cotizaci?n manual.");
     } finally {
       setLoading(false);
     }
@@ -138,12 +181,13 @@ export function QuoteForm() {
           destination,
           pickupAt,
           roundTrip,
+          stops: stopPayload(),
           passengers: Number(passengers),
           luggage: Number(luggage),
           customerName,
           customerPhone,
           customerEmail,
-          notes: [extraStops.trim() ? `Paradas/puntos: ${extraStops.trim()}` : "", notes.trim()].filter(Boolean).join(" | "),
+          notes,
           distanceKm: quote?.distanceKm ?? null,
           durationMin: quote?.durationMin ?? null,
           originLat: originPoint?.lat ?? null,
@@ -164,6 +208,8 @@ export function QuoteForm() {
       setLoading(false);
     }
   }
+
+  const routeStops = quote?.stops ?? activeStops().map((s) => s.point).filter((p): p is MapPoint => p !== null);
 
   return (
     <div className="quote" id="reservar">
@@ -206,6 +252,45 @@ export function QuoteForm() {
                 onPointChange={setOriginPoint}
                 full
               />
+
+              {stops.map((stop, index) => (
+                <div key={stop.id} className="field--full stop-field">
+                  <div className="stop-field__head">
+                    <span className="stop-field__label">Parada {index + 1} (opcional)</span>
+                    <button
+                      type="button"
+                      className="btn btn--small"
+                      onClick={() => removeStop(stop.id)}
+                    >
+                      Quitar
+                    </button>
+                  </div>
+                  <LocationField
+                    label={`Parada ${index + 1}`}
+                    placeholder="Ej.: recoger a alguien, hotel, centro comercial"
+                    value={stop.value}
+                    point={stop.point}
+                    onChange={(value) => updateStop(stop.id, { value, point: stop.point && value === stop.point.label ? stop.point : null })}
+                    onPointChange={(point) => updateStop(stop.id, { point, value: point?.label ?? stop.value })}
+                    full
+                  />
+                </div>
+              ))}
+
+              <div className="field field--full">
+                <button
+                  type="button"
+                  className="btn btn--small"
+                  onClick={() => setStops((current) => (current.length < MAX_STOPS ? [...current, newStop()] : current))}
+                  disabled={stops.length >= MAX_STOPS}
+                >
+                  + Agregar parada
+                </button>
+                <p className="note note--tight">
+                  Puedes agregar hasta {MAX_STOPS} paradas. El precio se recalcula con la ruta completa.
+                </p>
+              </div>
+
               <LocationField
                 label="Hasta"
                 placeholder="Miraflores, Lima"
@@ -275,8 +360,7 @@ export function QuoteForm() {
               </button>
             </div>
             <p className="quote__hint">
-              Elige una dirección de la lista o marca el punto exacto en el mapa. El precio se calcula con
-              la ruta real y lo ves antes de confirmar.
+              Elige una dirección de la lista o marca el punto exacto en el mapa. Si tienes paradas, agrégalas y el precio se calcula con la ruta completa.
             </p>
           </form>
         ) : (
@@ -289,7 +373,8 @@ export function QuoteForm() {
               <div className="field">
                 <span>Ruta</span>
                 <strong className="value-line">
-                  {origin} a {destination}
+                  {origin}
+                  {activeStops().length ? ` ? ${activeStops().map((s) => s.value).join(" ? ")}` : ""} ? {destination}
                 </strong>
               </div>
               <div className="field">
@@ -310,7 +395,7 @@ export function QuoteForm() {
             {quote ? (
               <div className="quote__result" aria-live="polite">
                 <div className="quote__result-label">
-                  Tu precio estimado · ruta verificada de {quote.distanceKm.toFixed(1)} km, aprox. {Math.round(quote.durationMin)} min.
+                  Tu precio estimado ? ruta verificada de {quote.distanceKm.toFixed(1)} km, aprox. {Math.round(quote.durationMin)} min.
                 </div>
                 <div className="quote__price">{money.format(quote.priceCents / 100)}</div>
                 <p className="quote__price-note">Precio cerrado para este servicio privado. Sin comisión por reserva.</p>
@@ -323,7 +408,7 @@ export function QuoteForm() {
                   ))}
                 </div>
                 <p className="quote__fineprint">
-                  Incluye la coordinación de tu recojo y un horario reservado solo para ti. Si agregas paradas o cambia la ruta, lo confirmamos por WhatsApp antes de salir.
+                  Incluye la coordinación de tu recojo y un horario reservado solo para ti. Si agregas o cambias paradas o la ruta, lo confirmamos por WhatsApp antes de salir.
                 </p>
               </div>
             ) : (
@@ -341,13 +426,14 @@ export function QuoteForm() {
               <div className="quote__map-wrap">
                 <MapCanvas
                   className="quote__map"
-                  points={[quote.origin, quote.destination]}
+                  points={[quote.origin, ...routeStops, quote.destination]}
                   geometry={quote.geometry}
                 />
                 <p className="quote__map-note">
                   <span>Ruta verificada</span>
                   <span>{quote.distanceKm.toFixed(1)} km</span>
                   <span>{Math.round(quote.durationMin)} min aprox.</span>
+                  {routeStops.length ? <span>{routeStops.length} parada{routeStops.length === 1 ? "" : "s"}</span> : null}
                 </p>
               </div>
             ) : null}
@@ -382,14 +468,6 @@ export function QuoteForm() {
                   autoComplete="email"
                 />
               </label>
-              <label className="field">
-                <span>Paradas o puntos adicionales (opcional)</span>
-                <input
-                  value={extraStops}
-                  onChange={(event) => setExtraStops(event.target.value)}
-                  placeholder="Ej.: recoger a alguien, hacer una parada rápida"
-                />
-              </label>
               <label className="field field--full">
                 <span>Detalles para el conductor (opcional)</span>
                 <textarea
@@ -415,7 +493,7 @@ export function QuoteForm() {
             <p className="quote__hint">
               {manual
                 ? "Te escribimos por WhatsApp con el precio, la disponibilidad y el número para pagar."
-                : "Reservas ahora y pagas con Yape o Plin. Si agregas paradas o cambia la ruta, te confirmamos el ajuste por WhatsApp."}
+                : "Reservas ahora y pagas con Yape o Plin. Si agregas o cambias paradas o la ruta, te confirmamos el ajuste por WhatsApp."}
             </p>
           </form>
         )}

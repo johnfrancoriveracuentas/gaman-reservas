@@ -15,6 +15,7 @@ export type RouteEstimate = {
   destinationLabel: string;
   origin: GeoPoint;
   destination: GeoPoint;
+  stops: GeoPoint[];
   /** Route geometry as [lat, lon] pairs for drawing on a map. */
   geometry: Array<[number, number]>;
 };
@@ -75,7 +76,7 @@ async function nominatim<T>(path: string, params: Record<string, string>): Promi
       if (res && res.status !== 429 && res.status < 500) break;
       await sleep(1500);
     }
-    if (!res || !res.ok) throw new RouteError("El buscador de direcciones no respondió. Intenta de nuevo o pide una cotización manual.");
+    if (!res || !res.ok) throw new RouteError("El buscador de direcciones no respondi?. Intenta de nuevo o pide una cotización manual.");
     return (await res.json()) as T;
   });
 
@@ -161,7 +162,7 @@ function isValidCoord(lat: number | null | undefined, lon: number | null | undef
   );
 }
 
-async function resolvePoint(input: RoutePointInput): Promise<GeoPoint | null> {
+export async function resolvePoint(input: RoutePointInput): Promise<GeoPoint | null> {
   if (isValidCoord(input.lat, input.lon)) {
     if (input.query.trim().length >= 3) {
       return { lat: input.lat as number, lon: input.lon as number, label: input.query.trim() };
@@ -171,20 +172,31 @@ async function resolvePoint(input: RoutePointInput): Promise<GeoPoint | null> {
   return geocode(input.query);
 }
 
-function routeKey(origin: RoutePointInput, destination: RoutePointInput): string {
-  const part = (point: RoutePointInput) =>
-    isValidCoord(point.lat, point.lon)
-      ? `${(point.lat as number).toFixed(5)},${(point.lon as number).toFixed(5)}`
-      : point.query.trim().toLowerCase();
-  return `${part(origin)}|${part(destination)}`;
+function pointKey(point: RoutePointInput): string {
+  return isValidCoord(point.lat, point.lon)
+    ? `${(point.lat as number).toFixed(5)},${(point.lon as number).toFixed(5)}`
+    : point.query.trim().toLowerCase();
 }
 
-export async function estimateRoute(origin: RoutePointInput, destination: RoutePointInput): Promise<RouteEstimate> {
-  const key = routeKey(origin, destination);
+function routeKey(origin: RoutePointInput, destination: RoutePointInput, stops: RoutePointInput[]): string {
+  return [origin, ...stops, destination].map(pointKey).join("|");
+}
+
+export async function estimateRoute(
+  origin: RoutePointInput,
+  destination: RoutePointInput,
+  stops: RoutePointInput[] = [],
+): Promise<RouteEstimate> {
+  const cleanStops = stops.filter((s) => s.query.trim().length >= 3 || isValidCoord(s.lat, s.lon)).slice(0, 3);
+  const key = routeKey(origin, destination, cleanStops);
   const cached = readCache(routes, key);
   if (cached) return cached;
 
-  const [from, to] = await Promise.all([resolvePoint(origin), resolvePoint(destination)]);
+  const [from, to, ...resolvedStops] = await Promise.all([
+    resolvePoint(origin),
+    resolvePoint(destination),
+    ...cleanStops.map((s) => resolvePoint(s)),
+  ]);
 
   if (!from) {
     throw new RouteError(`No encontramos "${origin.query}". Prueba con una dirección más específica o elige el punto en el mapa.`);
@@ -192,9 +204,17 @@ export async function estimateRoute(origin: RoutePointInput, destination: RouteP
   if (!to) {
     throw new RouteError(`No encontramos "${destination.query}". Prueba con una dirección más específica o elige el punto en el mapa.`);
   }
+  const validStops: GeoPoint[] = [];
+  for (let i = 0; i < cleanStops.length; i += 1) {
+    const resolved = resolvedStops[i];
+    if (!resolved) {
+      throw new RouteError(`No encontramos la parada "${cleanStops[i].query}". Prueba con una dirección más específica o marca el punto en el mapa.`);
+    }
+    validStops.push(resolved);
+  }
 
-  const coordinates = `${from.lon},${from.lat};${to.lon},${to.lat}`;
-  const url = `https://router.project-osrm.org/route/v1/driving/${coordinates}?overview=full&geometries=geojson&alternatives=false&steps=false`;
+  const coords = [from, ...validStops, to].map((p) => `${p.lon},${p.lat}`).join(";");
+  const url = `https://router.project-osrm.org/route/v1/driving/${coords}?overview=full&geometries=geojson&alternatives=false&steps=false`;
   let res: Response | null = null;
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
@@ -232,6 +252,7 @@ export async function estimateRoute(origin: RoutePointInput, destination: RouteP
     destinationLabel: to.label,
     origin: from,
     destination: to,
+    stops: validStops,
     geometry,
   };
   writeCache(routes, key, estimate);

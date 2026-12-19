@@ -1,6 +1,8 @@
 import { maxPassengers } from "./config";
 import { nowInSiteZone } from "./format";
 
+export type StopPayload = { query: string; lat: number | null; lng: number | null };
+
 export type BookingPayload = {
   roundTrip: boolean;
   origin: string;
@@ -12,6 +14,7 @@ export type BookingPayload = {
   customerPhone: string;
   customerEmail: string | null;
   notes: string | null;
+  stops: StopPayload[];
   distanceKm: number | null;
   durationMin: number | null;
   originLat: number | null;
@@ -54,6 +57,20 @@ function validPickup(value: string): boolean {
   return value >= nowInSiteZone() && date.getTime() > Date.now() - 5 * 60 * 1000;
 }
 
+function parseStops(value: unknown): StopPayload[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((item) => {
+      const row = (item ?? {}) as Record<string, unknown>;
+      const query = text(row.query).slice(0, 160);
+      const point = coordPair(row.lat, row.lng, 90, 180);
+      if (query.length < 3 && !point) return null;
+      return { query, lat: point?.lat ?? null, lng: point?.lng ?? null } as StopPayload;
+    })
+    .filter((s): s is StopPayload => s !== null)
+    .slice(0, 3);
+}
+
 export function parseBookingPayload(input: unknown): { ok: true; value: BookingPayload } | { ok: false; message: string } {
   const data = (input ?? {}) as Record<string, unknown>;
 
@@ -90,6 +107,8 @@ export function parseBookingPayload(input: unknown): { ok: true; value: BookingP
     return { ok: false, message: "Revisa el correo electrónico." };
   }
 
+  const stops = parseStops(data.stops);
+
   const distance = Number(data.distanceKm);
   const duration = Number(data.durationMin);
   const originPoint = coordPair(data.originLat, data.originLng, 90, 180);
@@ -108,6 +127,7 @@ export function parseBookingPayload(input: unknown): { ok: true; value: BookingP
       customerPhone,
       customerEmail: customerEmail || null,
       notes: notes || null,
+      stops,
       distanceKm: Number.isFinite(distance) && distance > 0 ? distance : null,
       durationMin: Number.isFinite(duration) && duration > 0 ? duration : null,
       originLat: originPoint?.lat ?? null,

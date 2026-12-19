@@ -37,6 +37,7 @@ export async function POST(req: Request) {
   let destinationLat = value.destinationLat;
   let destinationLng = value.destinationLng;
   let serverPriced = false;
+  let resolvedStopLabels: string[] = [];
 
   try {
     const route = await estimateRoute(
@@ -50,6 +51,7 @@ export async function POST(req: Request) {
         lat: value.destinationLat,
         lon: value.destinationLng,
       },
+      value.stops.map((s) => ({ query: s.query, lat: s.lat, lon: s.lng })),
     );
     distanceKm = route.distanceKm;
     durationMin = route.durationMin;
@@ -57,10 +59,12 @@ export async function POST(req: Request) {
     originLng = route.origin.lon;
     destinationLat = route.destination.lat;
     destinationLng = route.destination.lon;
+    resolvedStopLabels = route.stops.map((s) => s.label);
     serverPriced = true;
   } catch {
     // Do not trust a browser-supplied distance for the price. Without a
     // verified route the booking stays as a manual quote.
+    resolvedStopLabels = value.stops.map((s) => s.query).filter(Boolean);
   }
 
   let priceCents: number | null = null;
@@ -73,6 +77,13 @@ export async function POST(req: Request) {
       airport: isAirportAddress(value.origin, value.destination),
     }).totalCents;
   }
+
+  const notes = [
+    resolvedStopLabels.length ? `Paradas: ${resolvedStopLabels.join(" -> ")}` : "",
+    value.notes ?? "",
+  ]
+    .filter(Boolean)
+    .join(" | ") || null;
 
   try {
     const booking = await createBooking({
@@ -92,7 +103,7 @@ export async function POST(req: Request) {
       customerName: value.customerName,
       customerPhone: value.customerPhone,
       customerEmail: value.customerEmail,
-      notes: value.notes,
+      notes,
     });
 
     return NextResponse.json({ ok: true, code: booking.code });

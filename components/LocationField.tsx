@@ -130,7 +130,7 @@ export function LocationField({
           onClick={() => setMapOpen(true)}
           aria-label={`Elegir ${label.toLowerCase()} en el mapa`}
         >
-          <span aria-hidden="true">◎</span> Mapa
+          <span aria-hidden="true">&#9678;</span> Mapa
         </button>
       </div>
 

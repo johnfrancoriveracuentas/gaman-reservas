@@ -109,9 +109,10 @@ export function MapCanvas({
       }
 
       points.forEach((point, index) => {
+        const isEnd = index === points.length - 1 && points.length > 1;
         const icon = L.divIcon({
           className: "map-pin",
-          html: `<span class="map-pin__dot${index === 1 ? " map-pin__dot--end" : ""}"></span>`,
+          html: `<span class="map-pin__dot${isEnd ? " map-pin__dot--end" : ""}"></span>`,
           iconSize: [22, 22],
           iconAnchor: [11, 11],
         });

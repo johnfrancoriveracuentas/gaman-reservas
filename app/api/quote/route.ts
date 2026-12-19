@@ -40,6 +40,16 @@ export async function POST(req: Request) {
   const originLng = coord(body.originLng);
   const destinationLat = coord(body.destinationLat);
   const destinationLng = coord(body.destinationLng);
+  const stops = Array.isArray(body.stops)
+    ? (body.stops as Record<string, unknown>[])
+        .map((s) => ({
+          query: String(s?.query ?? "").trim(),
+          lat: coord(s?.lat),
+          lon: coord(s?.lng ?? s?.lon),
+        }))
+        .filter((s) => s.query.length >= 3 || (s.lat !== null && s.lon !== null))
+        .slice(0, 3)
+    : [];
 
   if (origin.length < 3 || destination.length < 3) {
     return NextResponse.json(
@@ -69,6 +79,7 @@ export async function POST(req: Request) {
         lat: destinationLat !== null && destinationLng !== null ? destinationLat : null,
         lon: destinationLat !== null && destinationLng !== null ? destinationLng : null,
       },
+      stops,
     );
     const price = priceTrip({
       distanceKm: route.distanceKm,
@@ -88,6 +99,7 @@ export async function POST(req: Request) {
       destinationLabel: route.destinationLabel,
       origin: route.origin,
       destination: route.destination,
+      stops: route.stops,
       geometry: route.geometry,
     });
   } catch (error) {
