@@ -1985,7 +1985,8 @@ body {
 
 
 
-/* ---------- animated route scene (real map) ---------- */
+
+/* ---------- minimal illustrated route scene ---------- */
 .scene {
   margin-top: clamp(24px, 3vw, 48px);
 }
@@ -2090,40 +2091,69 @@ body {
 .scene__visual {
   position: relative;
   min-width: 0;
-  min-height: 420px;
+  min-height: 360px;
   border: 1px solid rgba(29, 29, 31, 0.16);
   border-radius: 18px;
   overflow: hidden;
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.5);
-  background: #e9ecef;
+  background: #f7f7f9;
 }
-.scene__map {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-}
-.scene-car-icon { background: transparent; border: 0; }
-.scene-car { width: 64px; height: 34px; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.35)); transform-origin: center center; transition: transform 120ms linear; }
-.scene-car img { display: block; width: 64px; height: 34px; pointer-events: none; user-select: none; }
+.scene__visual svg { display: block; width: 100%; height: 100%; }
 
-.scene-stop { background: transparent; border: 0; }
-.scene-stop__dot {
-  display: flex; align-items: center; justify-content: center;
-  width: 28px; height: 28px;
-  border-radius: 999px;
-  background: #ffffff;
-  border: 2px solid var(--color-accent);
-  color: var(--color-accent);
-  font: 700 12px var(--font-outlier);
-  box-shadow: 0 4px 10px rgba(0,0,0,0.18);
+.scene-map__bg { fill: #f7f7f9; }
+.scene-map__streets path { fill: none; stroke: rgba(29, 29, 31, 0.07); stroke-width: 2; }
+.scene-map__blocks rect { fill: rgba(29, 29, 31, 0.045); }
+.scene-map__park { fill: rgba(53, 160, 103, 0.12); }
+.scene-map__water { stroke: rgba(74, 144, 190, 0.16); stroke-width: 8; stroke-linecap: round; }
+
+.scene__route {
+  stroke: var(--color-accent);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 12 14;
+  animation: route-flow 1s linear infinite;
 }
-.scene-stop__dot--end { background: var(--color-accent); color: #fff; }
+@keyframes route-flow { to { stroke-dashoffset: -26; } }
+
+.scene__pin { cursor: pointer; outline: none; }
+.scene__pin-halo {
+  fill: rgba(198, 46, 75, 0.13);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pin-pulse 2.8s ease-out infinite;
+}
+.scene__pin.is-active .scene__pin-halo { fill: rgba(198, 46, 75, 0.28); }
+.scene__pin-dot { fill: #ffffff; stroke: var(--color-accent); stroke-width: 3; }
+.scene__pin.is-active .scene__pin-dot { fill: var(--color-accent); }
+.scene__pin-index { fill: var(--color-accent); font: 700 10px var(--font-outlier); pointer-events: none; }
+.scene__pin.is-active .scene__pin-index { fill: #ffffff; }
+.scene__pin:focus-visible .scene__pin-dot { stroke-width: 5; }
+@keyframes pin-pulse {
+  0% { transform: scale(0.65); opacity: 0.9; }
+  70% { transform: scale(1.6); opacity: 0; }
+  100% { opacity: 0; }
+}
+
+.scene__car { animation: drive-short 9s linear infinite; }
+.scene__visual:hover .scene__car,
+.scene__visual.is-paused .scene__car { animation-play-state: paused; }
+@keyframes drive-short {
+  0%   { transform: translate(70px, 230px); }
+  28%  { transform: translate(250px, 160px); }
+  50%  { transform: translate(430px, 118px); }
+  74%  { transform: translate(600px, 160px); }
+  100% { transform: translate(730px, 170px); }
+}
+.scene__car-shadow { fill: rgba(29, 29, 31, 0.14); }
+.scene__car-body { fill: #171719; }
+.scene__car-glass { fill: #62666c; }
+.scene__car-wheel { fill: #0c0c0d; }
+.scene__car-hub { fill: #e2e3e5; }
 
 .scene__status {
   position: absolute;
   left: 16px;
   bottom: 16px;
-  z-index: 500;
+  z-index: 2;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -2150,10 +2180,11 @@ body {
 @media (max-width: 980px) {
   .scene__card { grid-template-columns: 1fr; padding: 22px; }
   .scene__intro h2 { max-width: none; }
-  .scene__visual { min-height: 360px; }
+  .scene__visual { min-height: 320px; }
 }
 @media (max-width: 560px) {
   .scene__card { padding: 16px; border-radius: 18px; }
-  .scene__visual { min-height: 300px; }
+  .scene__visual { min-height: 260px; }
   .scene__status { font-size: 0.7rem; padding: 7px 10px; left: 10px; bottom: 10px; max-width: calc(100% - 20px); }
+  .scene__intro p { font-size: 0.88rem; }
 }
