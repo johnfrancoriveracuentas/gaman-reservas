@@ -1,3 +1,4 @@
+import { HeroScene } from "@/components/HeroScene";
 import { QuoteForm } from "@/components/QuoteForm";
 import { maxPassengers, payment, pricing, site } from "@/lib/config";
 import { formatMoney } from "@/lib/format";
@@ -20,8 +21,8 @@ const faqs = [
     a: `Hasta ${maxPassengers} pasajeros y 6 maletas por reserva, ideal para un sedán cómodo (Nissan Tiida). Si llevas equipaje especial o necesitas varias paradas, escríbenos antes para coordinarlo.`,
   },
   {
-    q: "?Puedo hacer varias paradas?",
-    a: "S?. En el formulario toca ?+ Agregar parada?, escribe la direcci?n o m?rcala en el mapa. Puedes agregar hasta 3 paradas y el precio se recalcula con la ruta completa.",
+    q: "¿Puedo hacer varias paradas?",
+    a: "Sí. En el formulario toca «+ Agregar parada», escribe la dirección o márcala en el mapa. Puedes agregar hasta 3 paradas y el precio se recalcula con la ruta completa.",
   },
   {
     q: "¿Viajan fuera de Lima?",
@@ -86,6 +87,8 @@ export default function Home() {
             <QuoteForm />
           </div>
         </section>
+
+        <HeroScene />
 
         <section className="section container" id="como">
           <div className="section__head">
