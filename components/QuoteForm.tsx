@@ -39,8 +39,89 @@ function todayInSiteZone(): string {
   }).format(new Date());
 }
 
+function dateWithOffset(base: string, days: number): string {
+  const d = new Date(`${base}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+function formatDateLabel(value: string): string {
+  if (!value) return "Elegir fecha";
+  const d = new Date(`${value}T12:00:00Z`);
+  return new Intl.DateTimeFormat("es-PE", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  }).format(d);
+}
+
+function formatTimeLabel(value: string): string {
+  if (!value) return "Elegir hora";
+  const [h, m] = value.split(":").map(Number);
+  const date = new Date();
+  date.setHours(h, m, 0, 0);
+  return new Intl.DateTimeFormat("es-PE", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  }).format(date);
+}
+
 function newStop(): Stop {
   return { id: `s-${Math.random().toString(36).slice(2, 9)}`, value: "", point: null };
+}
+
+function Counter({
+  label,
+  value,
+  min,
+  max,
+  onChange,
+  nounSingular,
+  nounPlural,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  onChange: (v: number) => void;
+  nounSingular: string;
+  nounPlural: string;
+}) {
+  return (
+    <div className="field counter-field">
+      <span>{label}</span>
+      <div className="counter" aria-label={label}>
+        <button
+          type="button"
+          className="counter__btn"
+          onClick={() => onChange(Math.max(min, value - 1))}
+          disabled={value <= min}
+          aria-label={`Menos ${nounPlural}`}
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <path d="M5 12h14" />
+          </svg>
+        </button>
+        <div className="counter__value" aria-live="polite">
+          <strong>{value}</strong>
+          <span>{value === 1 ? nounSingular : nounPlural}</span>
+        </div>
+        <button
+          type="button"
+          className="counter__btn"
+          onClick={() => onChange(Math.min(max, value + 1))}
+          disabled={value >= max}
+          aria-label={`Más ${nounPlural}`}
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  );
 }
 
 export function QuoteForm() {
@@ -54,8 +135,8 @@ export function QuoteForm() {
   const [stops, setStops] = useState<Stop[]>([]);
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
-  const [passengers, setPassengers] = useState("1");
-  const [luggage, setLuggage] = useState("0");
+  const [passengers, setPassengers] = useState(1);
+  const [luggage, setLuggage] = useState(0);
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
@@ -149,7 +230,7 @@ export function QuoteForm() {
       setManual(false);
       setStep("details");
     } catch {
-      setError("No pudimos calcular el precio. Revisa tu conexi?n o pide una cotizaci?n manual.");
+      setError("No pudimos calcular el precio. Revisa tu conexión o pide una cotización manual.");
     } finally {
       setLoading(false);
     }
@@ -182,8 +263,8 @@ export function QuoteForm() {
           pickupAt,
           roundTrip,
           stops: stopPayload(),
-          passengers: Number(passengers),
-          luggage: Number(luggage),
+          passengers,
+          luggage,
           customerName,
           customerPhone,
           customerEmail,
@@ -210,6 +291,9 @@ export function QuoteForm() {
   }
 
   const routeStops = quote?.stops ?? activeStops().map((s) => s.point).filter((p): p is MapPoint => p !== null);
+  const today = minDate || todayInSiteZone();
+  const tomorrow = today ? dateWithOffset(today, 1) : "";
+  const quickTimes = ["06:00", "08:00", "10:00", "14:00", "18:00", "21:00"];
 
   return (
     <div className="quote" id="reservar">
@@ -300,43 +384,79 @@ export function QuoteForm() {
                 onPointChange={setDestinationPoint}
                 full
               />
-              <label className="field">
-                <span>Fecha</span>
-                <input
-                  type="date"
-                  value={date}
-                  min={minDate}
-                  onChange={(event) => setDate(event.target.value)}
-                />
-              </label>
-              <label className="field">
-                <span>Hora</span>
-                <input
-                  type="time"
-                  value={time}
-                  onChange={(event) => setTime(event.target.value)}
-                />
-              </label>
-              <label className="field">
-                <span>Pasajeros</span>
-                <select value={passengers} onChange={(event) => setPassengers(event.target.value)}>
-                  {Array.from({ length: maxPassengers }, (_, index) => index + 1).map((count) => (
-                    <option key={count} value={count}>
-                      {count}
-                    </option>
+
+              <div className="field field--full schedule-field">
+                <div className="schedule-field__top">
+                  <span className="schedule-field__label">¿Cuándo te recogemos?</span>
+                  <span className="schedule-field__value">
+                    {formatDateLabel(date)}{time ? ` · ${formatTimeLabel(time)}` : ""}
+                  </span>
+                </div>
+                <div className="schedule-field__controls">
+                  <label className="schedule-input">
+                    <span>Fecha</span>
+                    <input
+                      type="date"
+                      value={date}
+                      min={minDate}
+                      onChange={(event) => setDate(event.target.value)}
+                    />
+                  </label>
+                  <label className="schedule-input">
+                    <span>Hora</span>
+                    <input
+                      type="time"
+                      value={time}
+                      onChange={(event) => setTime(event.target.value)}
+                    />
+                  </label>
+                </div>
+                <div className="quick-picks" aria-label="Fechas rápidas">
+                  <button
+                    type="button"
+                    className={`pick-chip${date === today ? " is-active" : ""}`}
+                    onClick={() => setDate(today)}
+                  >
+                    Hoy
+                  </button>
+                  <button
+                    type="button"
+                    className={`pick-chip${date === tomorrow ? " is-active" : ""}`}
+                    onClick={() => setDate(tomorrow)}
+                  >
+                    Mañana
+                  </button>
+                  {quickTimes.map((slot) => (
+                    <button
+                      key={slot}
+                      type="button"
+                      className={`pick-chip pick-chip--time${time === slot ? " is-active" : ""}`}
+                      onClick={() => setTime(slot)}
+                    >
+                      {slot}
+                    </button>
                   ))}
-                </select>
-              </label>
-              <label className="field">
-                <span>Maletas</span>
-                <select value={luggage} onChange={(event) => setLuggage(event.target.value)}>
-                  {Array.from({ length: 7 }, (_, index) => index).map((count) => (
-                    <option key={count} value={count}>
-                      {count}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                </div>
+              </div>
+
+              <Counter
+                label="Pasajeros"
+                value={passengers}
+                min={1}
+                max={maxPassengers}
+                onChange={setPassengers}
+                nounSingular="pasajero"
+                nounPlural="pasajeros"
+              />
+              <Counter
+                label="Maletas"
+                value={luggage}
+                min={0}
+                max={6}
+                onChange={setLuggage}
+                nounSingular="maleta"
+                nounPlural="maletas"
+              />
             </div>
 
             <div className="quote__trust" aria-label="Beneficios">
@@ -374,7 +494,7 @@ export function QuoteForm() {
                 <span>Ruta</span>
                 <strong className="value-line">
                   {origin}
-                  {activeStops().length ? ` ? ${activeStops().map((s) => s.value).join(" ? ")}` : ""} ? {destination}
+                  {activeStops().length ? ` → ${activeStops().map((s) => s.value).join(" → ")}` : ""} → {destination}
                 </strong>
               </div>
               <div className="field">
@@ -386,8 +506,8 @@ export function QuoteForm() {
               <div className="field">
                 <span>Pasajeros y maletas</span>
                 <strong className="value-line">
-                  {passengers} {passengers === "1" ? "pasajero" : "pasajeros"}, {luggage}{" "}
-                  {luggage === "1" ? "maleta" : "maletas"}
+                  {passengers} {passengers === 1 ? "pasajero" : "pasajeros"}, {luggage}{" "}
+                  {luggage === 1 ? "maleta" : "maletas"}
                 </strong>
               </div>
             </div>
@@ -395,7 +515,7 @@ export function QuoteForm() {
             {quote ? (
               <div className="quote__result" aria-live="polite">
                 <div className="quote__result-label">
-                  Tu precio estimado ? ruta verificada de {quote.distanceKm.toFixed(1)} km, aprox. {Math.round(quote.durationMin)} min.
+                  Tu precio estimado · ruta verificada de {quote.distanceKm.toFixed(1)} km, aprox. {Math.round(quote.durationMin)} min.
                 </div>
                 <div className="quote__price">{money.format(quote.priceCents / 100)}</div>
                 <p className="quote__price-note">Precio cerrado para este servicio privado. Sin comisión por reserva.</p>
