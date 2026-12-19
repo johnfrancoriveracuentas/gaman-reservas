@@ -10,18 +10,20 @@
   --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
   /* GAMAN palette: smoked wine ground, bone ink, crimson accent. */
-  --color-paper: #0a0809; --color-paper-2: #140c0e; --color-paper-3: #241619;
-  --color-ink: #e9e0d8; --color-ink-2: #f6efe9; --color-muted: #a29390;
-  --color-rule: #4a3438;
-  --color-accent: #c45464; --color-accent-ink: #fffdfc; --color-focus: #e05a66;
+  --color-paper: #0a0809; --color-paper-2: #140c0e; --color-paper-3: #1d1416;
+  --color-ink: #efe7df; --color-ink-2: #f8f2ec; --color-muted: #a89a98;
+  --color-rule: #3a2a2d; --color-rule-soft: rgba(233, 224, 216, 0.1);
+  --color-accent: #d45a6a; --color-accent-ink: #fffdfc; --color-focus: #ea6b78;
   --color-map-bg: #0f0b0c; --color-pin-edge: #fff7f4;
-  --color-glow: rgba(196, 84, 100, 0.16); --color-glow-deep: rgba(75, 21, 40, 0.42);
-  --color-mark-ghost: rgba(196, 84, 100, 0.45); --color-pin-ring: rgba(196, 84, 100, 0.32);
+  --color-glow: rgba(212, 90, 106, 0.18); --color-glow-deep: rgba(90, 28, 45, 0.45);
+  --color-mark-ghost: rgba(212, 90, 106, 0.45); --color-pin-ring: rgba(212, 90, 106, 0.32);
   --color-overlay: rgba(5, 3, 4, 0.82); --color-overlay-soft: rgba(10, 8, 9, 0.82);
   --color-overlay-strong: rgba(10, 8, 9, 0.86);
-  --shadow-menu: 0 22px 44px rgba(0, 0, 0, 0.55); --shadow-modal: 0 30px 80px rgba(0, 0, 0, 0.65);
+  --shadow-menu: 0 22px 44px rgba(0, 0, 0, 0.45); --shadow-modal: 0 30px 80px rgba(0, 0, 0, 0.65);
+  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.22), 0 1px 0 rgba(255,255,255,0.03) inset;
+  --shadow-card-hover: 0 18px 44px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(212,90,106,0.12);
   --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display);
   --font-outlier: "DM Mono", ui-monospace, SFMono-Regular, monospace;
-  --radius-card: 0; --radius-pill: 0; --rule-hair: 1px; --rule-bar: 3px; --shadow-card: none;
+  --radius-sm: 10px; --radius-card: 18px; --radius-pill: 999px; --rule-hair: 1px; --rule-bar: 1px;
   --tracking-display: -0.04em; --display-weight: 700;
 }
