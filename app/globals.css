@@ -2105,6 +2105,33 @@ body {
 .scene-map__park { fill: rgba(53, 160, 103, 0.12); }
 .scene-map__water { stroke: rgba(74, 144, 190, 0.16); stroke-width: 8; stroke-linecap: round; }
 
+.scene-map__labels text { font-family: var(--font-outlier); pointer-events: none; }
+.scene-map__district {
+  fill: rgba(29, 29, 31, 0.3);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+.scene-map__street {
+  fill: rgba(29, 29, 31, 0.34);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+.scene-map__place,
+.scene-map__poi {
+  fill: rgba(29, 29, 31, 0.42);
+  font-size: 10px;
+  font-weight: 600;
+}
+.scene-map__meta path { fill: none; stroke: rgba(29, 29, 31, 0.32); stroke-width: 1.4; stroke-linecap: round; }
+.scene-map__meta g:first-child path { fill: rgba(29, 29, 31, 0.42); stroke: none; }
+.scene-map__meta text {
+  fill: rgba(29, 29, 31, 0.42);
+  font: 700 10px var(--font-outlier);
+  letter-spacing: 0.08em;
+}
+
 .scene__route {
   stroke: var(--color-accent);
   stroke-width: 5;

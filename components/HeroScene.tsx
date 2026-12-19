@@ -83,6 +83,30 @@ export function HeroScene() {
             <rect className="scene-map__park" x="500" y="190" width="96" height="40" rx="10" />
             <path className="scene-map__water" d="M0 310Q160 286 300 312T610 308T820 300" fill="none" />
 
+            {/* map cues: district + street labels keep it minimal but real */}
+            <g className="scene-map__labels" aria-hidden="true">
+              <text x="120" y="70" className="scene-map__district">CALLAO</text>
+              <text x="560" y="80" className="scene-map__district">LIMA</text>
+              <text x="150" y="104" className="scene-map__street">Av. Elmer Faucett</text>
+              <text x="352" y="224" className="scene-map__street">Av. La Marina</text>
+              <text x="636" y="292" className="scene-map__street">Av. Javier Prado</text>
+              <text x="96" y="292" className="scene-map__place">✈ Aeropuerto Jorge Chávez</text>
+              <text x="540" y="212" className="scene-map__poi">Parque</text>
+            </g>
+
+            {/* north arrow + scale */}
+            <g className="scene-map__meta" aria-hidden="true">
+              <g transform="translate(778 42)">
+                <path d="M0 -14L5 6L0 2L-5 6Z" />
+                <text x="0" y="20" textAnchor="middle">N</text>
+              </g>
+              <g transform="translate(676 304)">
+                <path d="M0 0H64" />
+                <path d="M0 -4V4M64 -4V4" />
+                <text x="32" y="16" textAnchor="middle">1 km</text>
+              </g>
+            </g>
+
             {/* route */}
             <path className="scene__route" d="M90 230C230 230 280 118 430 118S630 190 730 170" fill="none" />
 
