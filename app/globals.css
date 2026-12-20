@@ -2046,8 +2046,8 @@ body {
 
 .scene-map__street-casing { fill: none; stroke: #d6dade; stroke-width: 5; stroke-linecap: round; }
 .scene-map__street { fill: none; stroke: #ffffff; stroke-width: 3; stroke-linecap: round; }
-.scene-map__avenue-casing { fill: none; stroke: #cfd5da; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
-.scene-map__avenue { fill: none; stroke: #fff7cf; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.scene-map__avenue-casing { fill: none; stroke: #c9d0d6; stroke-width: 18; stroke-linecap: round; stroke-linejoin: round; }
+.scene-map__avenue { fill: none; stroke: #fff8dc; stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
 
 .scene-map__labels text { font-family: var(--font-outlier); pointer-events: none; }
 .scene-map__district { fill: rgba(29, 29, 31, 0.22); font-size: 14px; font-weight: 700; letter-spacing: 0.2em; }
@@ -2058,10 +2058,10 @@ body {
 .scene-map__north-arrow { fill: rgba(29, 29, 31, 0.5) !important; stroke: none !important; }
 .scene-map__meta text { fill: rgba(29, 29, 31, 0.45); font: 700 9px var(--font-outlier); letter-spacing: 0.08em; }
 
-.scene__route-casing { stroke: rgba(255,255,255,0.95); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.scene__route-casing { stroke: rgba(255,255,255,0.9); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
 .scene__route {
-  stroke: var(--color-accent); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round;
-  stroke-dasharray: 10 14; animation: route-flow 0.9s linear infinite;
+  stroke: var(--color-accent); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 9 13; animation: route-flow 0.9s linear infinite;
 }
 @keyframes route-flow { to { stroke-dashoffset: -24; } }
 

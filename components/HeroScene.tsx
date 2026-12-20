@@ -3,24 +3,25 @@
 import { useState } from "react";
 
 const routePoints = [
-  { x: 150, y: 252, tag: "Recojo", detail: "Aeropuerto Jorge Chávez" },
-  { x: 392, y: 136, tag: "Parada", detail: "Punto opcional en ruta" },
-  { x: 700, y: 164, tag: "Destino", detail: "Tu destino en Lima" },
+  { x: 176, y: 228, tag: "Recojo", detail: "Aeropuerto Jorge Chávez" },
+  { x: 392, y: 140, tag: "Parada", detail: "Punto opcional en ruta" },
+  { x: 680, y: 184, tag: "Destino", detail: "Tu destino en Lima" },
 ];
 
-// Route follows the main avenue path on the map.
-const ROUTE_D = "M150 252 L214 228 L292 188 L392 136 L500 150 L612 166 L700 164";
+// Route follows the same street grid as the map: east on Av. Elmer Faucett,
+// north on Av. Morales Duárez, east on Av. La Marina, south to the destination.
+const ROUTE_D = "M176 228 H392 V140 H608 V184 H680";
 
 // Local street grid (minor roads). Drawn as casings + white fills.
 const minorH = [52, 96, 140, 184, 228, 272, 316];
 const minorV = [176, 248, 320, 392, 464, 536, 608, 680, 752];
 
 const arterials = [
-  "M150 252 L214 228 L292 188 L392 136 L500 150 L612 166 L790 170", // Av. Faucett / La Marina corridor
-  "M236 0 L344 132 L430 340", // Av. Faucett vertical-ish connector
-  "M520 0 L470 150 L430 340", // Av. Morales Duarez / Venezuela-ish
-  "M120 300 L820 286", // coastal access / lower arterial
-  "M430 0 L392 136 L360 340", // cross avenue
+  ROUTE_D, // Av. Faucett → Av. Morales Duárez → Av. La Marina
+  "M248 0 V340", // vertical arterial
+  "M536 0 V340", // Av. Morales Duárez (south)
+  "M0 96 H820", // upper arterial
+  "M0 272 H820", // Av. Javier Prado
 ];
 
 export function HeroScene() {
@@ -88,6 +89,17 @@ export function HeroScene() {
                 <rect x="6" y="24" width="28" height="13" rx="1.5" fill="#e1e4e8" />
                 <rect x="38" y="24" width="27" height="13" rx="1.5" fill="#dfe3e7" />
               </pattern>
+              {/* Remove building blocks wherever a road passes, so cars never drive over houses */}
+              <mask id="sceneRoadMask" maskUnits="userSpaceOnUse" x="0" y="0" width="820" height="340">
+                <rect x="0" y="0" width="820" height="340" fill="white" />
+                <g fill="none" stroke="black" strokeWidth="9" strokeLinecap="round">
+                  {minorH.map((y) => <line key={`mh${y}`} x1="120" y1={y} x2="820" y2={y} />)}
+                  {minorV.map((x) => <line key={`mv${x}`} x1={x} y1="0" x2={x} y2="340" />)}
+                </g>
+                <g fill="none" stroke="black" strokeWidth="22" strokeLinecap="round" strokeLinejoin="round">
+                  {arterials.map((d, i) => <path key={`ma${i}`} d={d} />)}
+                </g>
+              </mask>
             </defs>
 
             <g clipPath="url(#sceneClip)">
@@ -101,8 +113,8 @@ export function HeroScene() {
               <path d="M120 0H820V340H108C120 300 132 252 118 196C100 132 112 70 120 0Z" fill="#eceef1" />
 
               <g clipPath="url(#sceneLandClip)">
-                {/* city blocks texture */}
-                <rect x="120" y="0" width="700" height="340" fill="url(#sceneBlocks)" />
+                {/* city blocks texture, with roads cut out */}
+                <rect x="120" y="0" width="700" height="340" fill="url(#sceneBlocks)" mask="url(#sceneRoadMask)" />
 
                 {/* district tints */}
                 <path d="M120 0H430L390 140L150 255L120 300Z" fill="rgba(198,46,75,0.025)" />
@@ -157,9 +169,10 @@ export function HeroScene() {
                 <g className="scene-map__labels" aria-hidden="true">
                   <text x="165" y="74" className="scene-map__district">CALLAO</text>
                   <text x="600" y="74" className="scene-map__district">LIMA</text>
-                  <text x="246" y="206" className="scene-map__street-label" transform="rotate(-23 246 206)">Av. Elmer Faucett</text>
-                  <text x="530" y="146" className="scene-map__street-label" transform="rotate(7 530 146)">Av. La Marina</text>
-                  <text x="420" y="244" className="scene-map__street-label" transform="rotate(-74 420 244)">Av. Morales Duárez</text>
+                  <text x="228" y="222" className="scene-map__street-label">Av. Elmer Faucett</text>
+                  <text x="428" y="134" className="scene-map__street-label">Av. La Marina</text>
+                  <text x="540" y="262" className="scene-map__street-label" transform="rotate(-90 540 262)">Av. Morales Duárez</text>
+                  <text x="620" y="266" className="scene-map__street-label">Av. Javier Prado</text>
                 </g>
               </g>
 
