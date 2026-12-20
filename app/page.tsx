@@ -18,11 +18,11 @@ const faqs = [
   },
   {
     q: "¿Cuántas personas y maletas entran?",
-    a: `Hasta ${maxPassengers} pasajeros y 6 maletas por reserva, ideal para un sedán cómodo (Nissan Tiida). Si llevas equipaje especial o necesitas varias paradas, escríbenos antes para coordinarlo.`,
+    a: `El servicio es en un sedán Nissan Tiida, ideal para hasta ${maxPassengers} pasajeros. En maletera entran cómodamente 2 maletas grandes (o 3 medianas) y mochilas pequeñas. Si viajan con más equipaje, escríbenos antes por WhatsApp para coordinarlo.`,
   },
   {
     q: "¿Puedo hacer varias paradas?",
-    a: "Sí. En el formulario toca «+ Agregar parada», escribe la dirección o márcala en el mapa. Puedes agregar hasta 3 paradas y el precio se recalcula con la ruta completa.",
+    a: "Sí. En el formulario toca “+ Agregar parada”, escribe la dirección o márcala en el mapa. Puedes agregar hasta 3 paradas y el precio se recalcula con la ruta completa.",
   },
   {
     q: "¿Viajan fuera de Lima?",
@@ -145,7 +145,7 @@ export default function Home() {
                   <h3>Solo para ti</h3>
                   <span>Sin compartir</span>
                 </div>
-                <p>Viajas en un sedán Nissan Tiida cómodo y reservado para ti, con espacio para pasajeros y equipaje.</p>
+                <p>Viajas en un sedán Nissan Tiida, reservado solo para ti. Capacidad ideal: hasta 4 pasajeros y 2-3 maletas en la maletera.</p>
               </article>
             </div>
             <div className="tariff-note">

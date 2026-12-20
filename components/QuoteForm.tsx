@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { maxPassengers, site } from "@/lib/config";
+import { maxLuggage, maxPassengers, site } from "@/lib/config";
 import { LocationField } from "./LocationField";
 import { MapCanvas, type MapPoint } from "./MapCanvas";
 
@@ -80,6 +80,7 @@ function Counter({
   onChange,
   nounSingular,
   nounPlural,
+  hint,
 }: {
   label: string;
   value: number;
@@ -88,10 +89,12 @@ function Counter({
   onChange: (v: number) => void;
   nounSingular: string;
   nounPlural: string;
+  hint?: string;
 }) {
   return (
     <div className="field counter-field">
       <span>{label}</span>
+      {hint ? <span className="field__hint">{hint}</span> : null}
       <div className="counter" aria-label={label}>
         <button
           type="button"
@@ -447,15 +450,17 @@ export function QuoteForm() {
                 onChange={setPassengers}
                 nounSingular="pasajero"
                 nounPlural="pasajeros"
+                hint="Sedán Nissan Tiida (hasta 4)"
               />
               <Counter
                 label="Maletas"
                 value={luggage}
                 min={0}
-                max={6}
+                max={maxLuggage}
                 onChange={setLuggage}
                 nounSingular="maleta"
                 nounPlural="maletas"
+                hint="Hasta 3 grandes en maletera"
               />
             </div>
 

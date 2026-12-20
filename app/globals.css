@@ -1963,6 +1963,7 @@ body {
 .pick-chip.is-active { color: #ffffff; background: var(--color-accent); border-color: var(--color-accent); box-shadow: 0 6px 16px rgba(212,90,106,0.25); }
 .pick-chip--time { font-variant-numeric: tabular-nums; }
 
+.field__hint { display: block; margin-top: 2px; font-size: 12px; color: var(--color-text-muted, #6e6e73); }
 .counter-field { gap: 10px; padding: 16px 18px; }
 .counter { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .counter__btn {

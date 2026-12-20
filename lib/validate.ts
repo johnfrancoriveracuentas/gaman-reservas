@@ -1,4 +1,4 @@
-import { maxPassengers } from "./config";
+import { maxLuggage, maxPassengers } from "./config";
 import { nowInSiteZone } from "./format";
 
 export type StopPayload = { query: string; lat: number | null; lng: number | null };
@@ -88,12 +88,12 @@ export function parseBookingPayload(input: unknown): { ok: true; value: BookingP
 
   const passengers = Number(data.passengers);
   if (!Number.isInteger(passengers) || passengers < 1 || passengers > maxPassengers) {
-    return { ok: false, message: `El número de pasajeros debe estar entre 1 y ${maxPassengers}.` };
+    return { ok: false, message: `El Nissan Tiida admite de 1 a ${maxPassengers} pasajeros.` };
   }
 
   const luggage = Number(data.luggage ?? 0);
-  if (!Number.isInteger(luggage) || luggage < 0 || luggage > 10) {
-    return { ok: false, message: "Revisa la cantidad de maletas." };
+  if (!Number.isInteger(luggage) || luggage < 0 || luggage > maxLuggage) {
+    return { ok: false, message: `El Nissan Tiida admite hasta ${maxLuggage} maletas grandes (o combina maletas y mochilas). Escríbenos por WhatsApp si llevas equipaje especial.` };
   }
 
   if (customerName.length < 2) return { ok: false, message: "Escribe tu nombre." };

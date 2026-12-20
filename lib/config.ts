@@ -42,4 +42,5 @@ export const pricing = {
   nightTo: 6,
 };
 
-export const maxPassengers = 8;
+export const maxPassengers = 4;
+export const maxLuggage = 3;
