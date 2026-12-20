@@ -1986,10 +1986,9 @@ body {
 
 
 
-/* ---------- minimal illustrated route scene ---------- */
-.scene {
-  margin-top: clamp(24px, 3vw, 48px);
-}
+
+/* ---------- synthesized map scene ---------- */
+.scene { margin-top: clamp(24px, 3vw, 48px); }
 .scene__card {
   display: grid;
   grid-template-columns: minmax(260px, 340px) 1fr;
@@ -2005,83 +2004,34 @@ body {
 }
 .scene__intro { min-width: 0; display: flex; flex-direction: column; }
 .scene__eyebrow {
-  display: inline-block;
-  font-family: var(--font-outlier);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--color-accent);
+  display: inline-block; font-family: var(--font-outlier); font-size: 11px; font-weight: 500;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-accent);
 }
-.scene__intro h2 {
-  margin-top: 10px;
-  font-size: clamp(1.5rem, 2.4vw, 2.15rem);
-  max-width: 16ch;
-}
-.scene__intro p {
-  margin-top: 12px;
-  color: var(--color-muted);
-  font-size: 0.95rem;
-  line-height: 1.6;
-}
+.scene__intro h2 { margin-top: 10px; font-size: clamp(1.5rem, 2.4vw, 2.15rem); max-width: 16ch; }
+.scene__intro p { margin-top: 12px; color: var(--color-muted); font-size: 0.95rem; line-height: 1.6; }
 .scene__toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  min-height: 42px;
-  margin-top: 18px;
-  padding: 0 16px;
-  border: 1px solid rgba(29, 29, 31, 0.18);
-  border-radius: 999px;
-  background: #ffffff;
-  color: var(--color-ink);
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 700;
-  cursor: pointer;
+  display: inline-flex; align-items: center; gap: 9px; min-height: 42px; margin-top: 18px; padding: 0 16px;
+  border: 1px solid rgba(29, 29, 31, 0.18); border-radius: 999px; background: #ffffff; color: var(--color-ink);
+  font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; width: fit-content;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
   transition: transform 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
-  width: fit-content;
 }
-.scene__toggle:hover {
-  transform: translateY(-1px);
-  border-color: var(--color-accent);
-  color: var(--color-accent);
-  box-shadow: 0 8px 20px rgba(198, 46, 75, 0.14);
-}
+.scene__toggle:hover { transform: translateY(-1px); border-color: var(--color-accent); color: var(--color-accent); box-shadow: 0 8px 20px rgba(198, 46, 75, 0.14); }
 .scene__toggle span { color: var(--color-accent); font-size: 0.8rem; }
 
 .scene__points { display: grid; gap: 10px; margin-top: 20px; }
 .scene-point {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 10px 12px;
-  border: 1px solid rgba(29, 29, 31, 0.1);
-  border-radius: 14px;
-  background: #fbfbfd;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
+  display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px;
+  border: 1px solid rgba(29, 29, 31, 0.1); border-radius: 14px; background: #fbfbfd;
+  color: inherit; font: inherit; text-align: left; cursor: pointer;
   transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease, background 180ms ease;
 }
 .scene-point:hover, .scene-point:focus-visible, .scene-point.is-active {
-  border-color: rgba(198, 46, 75, 0.45);
-  background: #ffffff;
-  box-shadow: 0 6px 16px rgba(198, 46, 75, 0.08);
-  transform: translateY(-1px);
-  outline: none;
+  border-color: rgba(198, 46, 75, 0.45); background: #ffffff; box-shadow: 0 6px 16px rgba(198, 46, 75, 0.08); transform: translateY(-1px); outline: none;
 }
 .scene-point__n {
-  flex: 0 0 auto;
-  width: 26px; height: 26px;
-  display: inline-flex; align-items: center; justify-content: center;
-  border-radius: 999px;
-  background: #ffffff;
-  border: 1px solid rgba(198, 46, 75, 0.35);
-  color: var(--color-accent);
-  font-size: 12px; font-weight: 800;
+  flex: 0 0 auto; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 999px; background: #ffffff; border: 1px solid rgba(198, 46, 75, 0.35); color: var(--color-accent); font-size: 12px; font-weight: 800;
 }
 .scene-point.is-active .scene-point__n { background: var(--color-accent); color: #fff; border-color: var(--color-accent); }
 .scene-point__text { display: grid; gap: 2px; min-width: 0; }
@@ -2089,126 +2039,69 @@ body {
 .scene-point__text span { font-size: 0.78rem; color: var(--color-muted); line-height: 1.35; }
 
 .scene__visual {
-  position: relative;
-  min-width: 0;
-  min-height: 360px;
-  border: 1px solid rgba(29, 29, 31, 0.16);
-  border-radius: 18px;
-  overflow: hidden;
-  background: #f7f7f9;
+  position: relative; min-width: 0; min-height: 360px;
+  border: 1px solid rgba(29, 29, 31, 0.16); border-radius: 18px; overflow: hidden; background: #eef0f2;
 }
 .scene__visual svg { display: block; width: 100%; height: 100%; }
 
-.scene-map__bg { fill: #f7f7f9; }
-.scene-map__ocean { fill: rgba(96, 165, 205, 0.14); }
-.scene-map__land { fill: #eef0f2; }
-
-.scene-map__blocks path { fill: rgba(255, 255, 255, 0.68); }
-.scene-map__park { fill: rgba(72, 166, 112, 0.2); }
-.scene-map__apron { fill: rgba(29, 29, 31, 0.06); }
-
-.scene-map__street-casing { fill: none; stroke: rgba(29, 29, 31, 0.06); stroke-width: 6; }
-.scene-map__street { fill: none; stroke: #ffffff; stroke-width: 4; stroke-linecap: round; }
-.scene-map__avenue-casing { fill: none; stroke: rgba(29, 29, 31, 0.08); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
-.scene-map__avenue { fill: none; stroke: #ffffff; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+.scene-map__street-casing { fill: none; stroke: #d6dade; stroke-width: 5; stroke-linecap: round; }
+.scene-map__street { fill: none; stroke: #ffffff; stroke-width: 3; stroke-linecap: round; }
+.scene-map__avenue-casing { fill: none; stroke: #cfd5da; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+.scene-map__avenue { fill: none; stroke: #fff7cf; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
 
 .scene-map__labels text { font-family: var(--font-outlier); pointer-events: none; }
-.scene-map__district {
-  fill: rgba(29, 29, 31, 0.32);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-}
-.scene-map__street-label {
-  fill: rgba(29, 29, 31, 0.4);
-  font-size: 10px;
-  font-weight: 600;
-}
-.scene-map__place,
-.scene-map__poi {
-  fill: rgba(29, 29, 31, 0.44);
-  font-size: 10px;
-  font-weight: 600;
-}
-.scene-map__meta path { fill: none; stroke: rgba(29, 29, 31, 0.32); stroke-width: 1.4; stroke-linecap: round; }
-.scene-map__north-arrow { fill: rgba(29, 29, 31, 0.42) !important; stroke: none !important; }
-.scene-map__meta text {
-  fill: rgba(29, 29, 31, 0.42);
-  font: 700 10px var(--font-outlier);
-  letter-spacing: 0.08em;
-}
+.scene-map__district { fill: rgba(29, 29, 31, 0.22); font-size: 14px; font-weight: 700; letter-spacing: 0.2em; }
+.scene-map__street-label { fill: rgba(29, 29, 31, 0.42); font-size: 9px; font-weight: 600; }
+.scene-map__poi { fill: rgba(29, 29, 31, 0.35); font-size: 8px; font-weight: 700; letter-spacing: 0.08em; }
+.scene-map__water-label { fill: rgba(60, 110, 145, 0.35); font-size: 9px; font-weight: 700; letter-spacing: 0.25em; }
+.scene-map__meta path { fill: none; stroke: rgba(29, 29, 31, 0.35); stroke-width: 1.2; stroke-linecap: round; }
+.scene-map__north-arrow { fill: rgba(29, 29, 31, 0.5) !important; stroke: none !important; }
+.scene-map__meta text { fill: rgba(29, 29, 31, 0.45); font: 700 9px var(--font-outlier); letter-spacing: 0.08em; }
 
+.scene__route-casing { stroke: rgba(255,255,255,0.95); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
 .scene__route {
-  stroke: var(--color-accent);
-  stroke-width: 5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 12 14;
-  animation: route-flow 1s linear infinite;
+  stroke: var(--color-accent); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 10 14; animation: route-flow 0.9s linear infinite;
 }
-@keyframes route-flow { to { stroke-dashoffset: -26; } }
+@keyframes route-flow { to { stroke-dashoffset: -24; } }
 
 .scene__pin { cursor: pointer; outline: none; }
-.scene__pin-halo {
-  fill: rgba(198, 46, 75, 0.13);
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: pin-pulse 2.8s ease-out infinite;
-}
+.scene__pin-halo { fill: rgba(198, 46, 75, 0.14); transform-box: fill-box; transform-origin: center; animation: pin-pulse 2.8s ease-out infinite; }
 .scene__pin.is-active .scene__pin-halo { fill: rgba(198, 46, 75, 0.28); }
 .scene__pin-dot { fill: #ffffff; stroke: var(--color-accent); stroke-width: 3; }
 .scene__pin.is-active .scene__pin-dot { fill: var(--color-accent); }
 .scene__pin-index { fill: var(--color-accent); font: 700 10px var(--font-outlier); pointer-events: none; }
 .scene__pin.is-active .scene__pin-index { fill: #ffffff; }
+.scene__pin-label { fill: rgba(29,29,31,0.55); font: 700 9px var(--font-outlier); letter-spacing: 0.03em; paint-order: stroke; stroke: #eef0f2; stroke-width: 4px; stroke-linejoin: round; }
 .scene__pin:focus-visible .scene__pin-dot { stroke-width: 5; }
-@keyframes pin-pulse {
-  0% { transform: scale(0.65); opacity: 0.9; }
-  70% { transform: scale(1.6); opacity: 0; }
-  100% { opacity: 0; }
-}
+@keyframes pin-pulse { 0% { transform: scale(0.65); opacity: 0.9; } 70% { transform: scale(1.6); opacity: 0; } 100% { opacity: 0; } }
 
-.scene__car { animation: drive-short 9s linear infinite; }
+/* car follows the actual route path */
+.scene__car {
+  offset-rotate: auto;
+  animation: drive-route 9s linear infinite;
+}
 .scene__visual:hover .scene__car,
 .scene__visual.is-paused .scene__car { animation-play-state: paused; }
-@keyframes drive-short {
-  0%   { transform: translate(112px, 252px) rotate(-20deg); }
-  25%  { transform: translate(250px, 200px) rotate(-25deg); }
-  50%  { transform: translate(430px, 118px) rotate(14deg); }
-  75%  { transform: translate(600px, 160px) rotate(4deg); }
-  100% { transform: translate(730px, 170px) rotate(4deg); }
+@keyframes drive-route {
+  0% { offset-distance: 0%; }
+  100% { offset-distance: 100%; }
 }
-.scene__car-shadow { fill: rgba(29, 29, 31, 0.14); }
+.scene__car-shadow { fill: rgba(29, 29, 31, 0.16); }
 .scene__car-body { fill: #171719; }
-.scene__car-glass { fill: #62666c; }
+.scene__car-glass { fill: #6a6e74; }
 .scene__car-wheel { fill: #0c0c0d; }
 .scene__car-hub { fill: #e2e3e5; }
 
 .scene__status {
-  position: absolute;
-  left: 16px;
-  bottom: 16px;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  max-width: calc(100% - 32px);
-  padding: 9px 14px;
-  border: 1px solid rgba(29, 29, 31, 0.14);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
-  color: var(--color-muted);
-  font-size: 0.78rem;
-  backdrop-filter: blur(8px);
+  position: absolute; left: 16px; bottom: 16px; z-index: 2;
+  display: inline-flex; align-items: center; gap: 8px; max-width: calc(100% - 32px);
+  padding: 9px 14px; border: 1px solid rgba(29, 29, 31, 0.14); border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+  color: var(--color-muted); font-size: 0.78rem; backdrop-filter: blur(8px);
 }
 .scene__status strong { color: var(--color-ink); }
-.scene__status-dot {
-  flex: 0 0 auto;
-  width: 8px; height: 8px;
-  border-radius: 50%;
-  background: #28a745;
-  box-shadow: 0 0 0 4px rgba(40, 167, 69, 0.14);
-}
+.scene__status-dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: #28a745; box-shadow: 0 0 0 4px rgba(40, 167, 69, 0.14); }
 .scene__visual.is-paused .scene__status-dot { background: #d0a43a; box-shadow: 0 0 0 4px rgba(208,164,58,0.16); }
 
 @media (max-width: 980px) {

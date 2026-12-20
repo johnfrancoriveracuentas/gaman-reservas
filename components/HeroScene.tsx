@@ -3,32 +3,24 @@
 import { useState } from "react";
 
 const routePoints = [
-  { x: 112, y: 252, tag: "Recojo", detail: "Aeropuerto Jorge Chávez" },
-  { x: 430, y: 118, tag: "Parada", detail: "Punto opcional en Callao" },
-  { x: 730, y: 170, tag: "Destino", detail: "Tu destino en Lima" },
+  { x: 150, y: 252, tag: "Recojo", detail: "Aeropuerto Jorge Chávez" },
+  { x: 392, y: 136, tag: "Parada", detail: "Punto opcional en ruta" },
+  { x: 700, y: 164, tag: "Destino", detail: "Tu destino en Lima" },
 ];
 
-// Synthesized street network: irregular blocks + avenues matching real road shapes,
-// drawn as a clean SVG instead of heavy map tiles.
-const secondaryStreets = [
-  "M182 0L174 340",
-  "M262 0L250 340",
-  "M344 0L332 340",
-  "M428 0L418 340",
-  "M512 0L504 340",
-  "M598 0L592 340",
-  "M684 0L680 340",
-  "M770 0L768 340",
-  "M100 66L820 58",
-  "M110 148L820 140",
-  "M116 228L820 222",
-  "M124 306L820 300",
-];
+// Route follows the main avenue path on the map.
+const ROUTE_D = "M150 252 L214 228 L292 188 L392 136 L500 150 L612 166 L700 164";
 
-const primaryStreets = [
-  "M112 252L250 200L430 118L600 160L790 188",
-  "M204 0L286 122L372 340",
-  "M316 0L390 132L470 340",
+// Local street grid (minor roads). Drawn as casings + white fills.
+const minorH = [52, 96, 140, 184, 228, 272, 316];
+const minorV = [176, 248, 320, 392, 464, 536, 608, 680, 752];
+
+const arterials = [
+  "M150 252 L214 228 L292 188 L392 136 L500 150 L612 166 L790 170", // Av. Faucett / La Marina corridor
+  "M236 0 L344 132 L430 340", // Av. Faucett vertical-ish connector
+  "M520 0 L470 150 L430 340", // Av. Morales Duarez / Venezuela-ish
+  "M120 300 L820 286", // coastal access / lower arterial
+  "M430 0 L392 136 L360 340", // cross avenue
 ];
 
 export function HeroScene() {
@@ -82,89 +74,117 @@ export function HeroScene() {
         >
           <svg viewBox="0 0 820 340" role="img" aria-label="Mapa sintetizado de Lima con una ruta de tres puntos">
             <defs>
-              <clipPath id="sceneLand">
-                <path d="M104 0H820V340H126Q100 258 130 172Q96 86 104 0Z" />
+              <clipPath id="sceneClip">
+                <rect x="0" y="0" width="820" height="340" rx="0" />
               </clipPath>
+              <clipPath id="sceneLandClip">
+                <path d="M120 0H820V340H108C120 300 132 252 118 196C100 132 112 70 120 0Z" />
+              </clipPath>
+              <pattern id="sceneBlocks" x="0" y="0" width="72" height="44" patternUnits="userSpaceOnUse">
+                <rect width="72" height="44" fill="#eceef1" />
+                <rect x="3" y="3" width="65" height="37" rx="2.5" fill="#e3e6ea" />
+                <rect x="6" y="6" width="28" height="14" rx="1.5" fill="#dfe3e7" />
+                <rect x="38" y="6" width="27" height="14" rx="1.5" fill="#e1e4e8" />
+                <rect x="6" y="24" width="28" height="13" rx="1.5" fill="#e1e4e8" />
+                <rect x="38" y="24" width="27" height="13" rx="1.5" fill="#dfe3e7" />
+              </pattern>
             </defs>
 
-            <rect className="scene-map__bg" x="0" y="0" width="820" height="340" />
+            <g clipPath="url(#sceneClip)">
+              {/* ocean */}
+              <rect x="0" y="0" width="820" height="340" fill="#d7e8f2" />
+              <path d="M96 0C86 52 78 98 94 150C110 204 108 254 92 304L78 340H0V0Z" fill="#cfe2ee" />
+              <path d="M118 0C106 48 98 92 112 142C128 196 126 250 110 300L96 340" fill="none" stroke="#bfd7e6" strokeWidth="2.5" />
+              <path d="M82 20C74 70 70 112 84 160C98 210 96 258 82 310" fill="none" stroke="#c6dcea" strokeWidth="1" opacity="0.9" />
 
-            {/* ocean + land */}
-            <path className="scene-map__ocean" d="M0 0H104Q96 86 130 172Q100 258 126 340H0Z" />
-            <path className="scene-map__land" d="M104 0H820V340H126Q100 258 130 172Q96 86 104 0Z" />
+              {/* land */}
+              <path d="M120 0H820V340H108C120 300 132 252 118 196C100 132 112 70 120 0Z" fill="#eceef1" />
 
-            <g clipPath="url(#sceneLand)">
-              {/* irregular blocks */}
-              <g className="scene-map__blocks" aria-hidden="true">
-                <path d="M148 18H242L238 62H160Z" />
-                <path d="M272 14H340L334 58H276Z" />
-                <path d="M356 12H424L420 54H362Z" />
-                <path d="M444 10H508L504 52H450Z" />
-                <path d="M528 8H594L590 50H534Z" />
-                <path d="M614 8H678L674 48H620Z" />
-                <path d="M700 6H780L776 46H706Z" />
-                <path d="M152 82H242L236 132H162Z" />
-                <path d="M272 78H342L336 128H278Z" />
-                <path d="M356 74H426L420 124H362Z" />
-                <path d="M444 70H510L506 120H450Z" />
-                <path d="M528 68H596L592 118H534Z" />
-                <path d="M614 66H680L676 114H620Z" />
-                <path d="M700 64H782L778 112H706Z" />
-                <path d="M160 164H244L240 216H170Z" />
-                <path d="M278 158H348L344 210H284Z" />
-                <path d="M362 152H432L428 204H368Z" />
-                <path d="M452 148H518L514 198H458Z" />
-                <path d="M538 144H604L600 194H544Z" />
-                <path d="M626 140H692L688 190H632Z" />
-                <path d="M712 138H790L786 188H718Z" />
-                <path d="M172 244H250L246 296H180Z" />
-                <path d="M286 238H354L350 290H292Z" />
-                <path d="M370 232H438L434 286H376Z" />
-                <path d="M460 226H526L522 280H466Z" />
-                <path d="M546 220H612L608 276H552Z" />
-                <path d="M634 216H700L696 272H640Z" />
-                <path d="M720 212H796L792 268H726Z" />
+              <g clipPath="url(#sceneLandClip)">
+                {/* city blocks texture */}
+                <rect x="120" y="0" width="700" height="340" fill="url(#sceneBlocks)" />
+
+                {/* district tints */}
+                <path d="M120 0H430L390 140L150 255L120 300Z" fill="rgba(198,46,75,0.025)" />
+                <path d="M430 0H820V340H420L390 140Z" fill="rgba(45,90,140,0.015)" />
+
+                {/* parks / airport / large areas */}
+                <path d="M560 188H662L656 262H566Z" fill="#d7e8d8" stroke="#c4d9c7" strokeWidth="1" />
+                <path d="M574 198C590 192 620 194 642 204C650 224 644 244 626 252C602 258 580 252 568 236Z" fill="#cfe2d1" />
+                <path d="M602 198L648 252M620 194L652 240" stroke="#bfd5c2" strokeWidth="1" />
+                <text x="596" y="232" className="scene-map__poi">Parque</text>
+
+                <path d="M128 228L200 206L226 266L144 296Z" fill="#dde1e5" stroke="#ccd2d8" strokeWidth="1" />
+                <path d="M138 244L190 228M144 262L198 244M150 280L204 260" stroke="#c9d0d6" strokeWidth="0.8" />
+                <path d="M170 220L184 252" stroke="#c9d0d6" strokeWidth="0.8" />
+                <text x="136" y="290" className="scene-map__poi">AEROPUERTO</text>
+
+                {/* minor streets */}
+                <g className="scene-map__minor" aria-hidden="true">
+                  {minorH.map((y) => (
+                    <g key={`h${y}`}>
+                      <line x1="120" y1={y} x2="820" y2={y} className="scene-map__street-casing" />
+                      <line x1="120" y1={y} x2="820" y2={y} className="scene-map__street" />
+                    </g>
+                  ))}
+                  {minorV.map((x) => (
+                    <g key={`v${x}`}>
+                      <line x1={x} y1="0" x2={x} y2="340" className="scene-map__street-casing" />
+                      <line x1={x} y1="0" x2={x} y2="340" className="scene-map__street" />
+                    </g>
+                  ))}
+                </g>
+
+                {/* arterial roads */}
+                <g aria-hidden="true">
+                  {arterials.map((d, i) => (
+                    <path key={`ac${i}`} d={d} className="scene-map__avenue-casing" />
+                  ))}
+                  {arterials.map((d, i) => (
+                    <path key={`a${i}`} d={d} className="scene-map__avenue" />
+                  ))}
+                </g>
+
+                {/* small junction dots */}
+                <g fill="#fff7cf" stroke="#d8d2a8" strokeWidth="0.8" aria-hidden="true">
+                  <circle cx="392" cy="136" r="4" />
+                  <circle cx="292" cy="188" r="3" />
+                  <circle cx="500" cy="150" r="3" />
+                  <circle cx="344" cy="132" r="3" />
+                </g>
+
+                {/* labels */}
+                <g className="scene-map__labels" aria-hidden="true">
+                  <text x="165" y="74" className="scene-map__district">CALLAO</text>
+                  <text x="600" y="74" className="scene-map__district">LIMA</text>
+                  <text x="246" y="206" className="scene-map__street-label" transform="rotate(-23 246 206)">Av. Elmer Faucett</text>
+                  <text x="530" y="146" className="scene-map__street-label" transform="rotate(7 530 146)">Av. La Marina</text>
+                  <text x="420" y="244" className="scene-map__street-label" transform="rotate(-74 420 244)">Av. Morales Duárez</text>
+                </g>
               </g>
 
-              {/* park + airport apron */}
-              <path className="scene-map__park" d="M540 148H612L608 194H546Z" />
-              <path className="scene-map__apron" d="M112 236L188 214L210 262L124 292Z" />
-
-              {/* streets: thin casing + light center for a real-map read */}
-              <g className="scene-map__streets" aria-hidden="true">
-                {secondaryStreets.map((d, i) => <path key={`c${i}`} className="scene-map__street-casing" d={d} />)}
-                {secondaryStreets.map((d, i) => <path key={`s${i}`} className="scene-map__street" d={d} />)}
-                {primaryStreets.map((d, i) => <path key={`pc${i}`} className="scene-map__avenue-casing" d={d} />)}
-                {primaryStreets.map((d, i) => <path key={`p${i}`} className="scene-map__avenue" d={d} />)}
-              </g>
-
-              {/* labels placed along real geometry */}
-              <g className="scene-map__labels" aria-hidden="true">
-                <text x="150" y="76" className="scene-map__district">CALLAO</text>
-                <text x="566" y="76" className="scene-map__district">LIMA</text>
-                <text x="246" y="192" className="scene-map__street-label" transform="rotate(-21 246 192)">Av. Elmer Faucett</text>
-                <text x="352" y="150" className="scene-map__street-label" transform="rotate(-24 352 150)">Av. La Marina</text>
-                <text x="612" y="180" className="scene-map__street-label" transform="rotate(14 612 180)">Av. Javier Prado</text>
-                <text x="122" y="304" className="scene-map__place">✈ Aeropuerto Jorge Chávez</text>
-                <text x="560" y="176" className="scene-map__poi">Parque</text>
-              </g>
+              <text x="34" y="178" className="scene-map__water-label" transform="rotate(-90 34 178)">OCÉANO PACÍFICO</text>
             </g>
 
-            {/* north arrow + scale */}
+            {/* north + scale */}
             <g className="scene-map__meta" aria-hidden="true">
-              <g transform="translate(782 40)">
-                <path className="scene-map__north-arrow" d="M0 -13L5 6L0 2L-5 6Z" />
-                <text x="0" y="19" textAnchor="middle">N</text>
+              <g transform="translate(786 38)">
+                <circle cx="0" cy="0" r="16" fill="rgba(255,255,255,0.85)" stroke="rgba(29,29,31,0.1)" />
+                <path className="scene-map__north-arrow" d="M0 -10L4 4L0 1L-4 4Z" />
+                <text x="0" y="18" textAnchor="middle">N</text>
               </g>
-              <g transform="translate(684 306)">
-                <path d="M0 0H66M0 -4V4M66 -4V4" />
-                <text x="33" y="16" textAnchor="middle">1 km</text>
+              <g transform="translate(676 318)">
+                <rect x="-6" y="-10" width="86" height="28" rx="6" fill="rgba(255,255,255,0.85)" stroke="rgba(29,29,31,0.1)" />
+                <path d="M0 0H66M0 -4V4M33 -3V3M66 -4V4" />
+                <text x="33" y="12" textAnchor="middle">1 km</text>
               </g>
             </g>
 
-            {/* route */}
-            <path className="scene__route" d="M112 252L250 200L430 118L600 160L730 170" fill="none" />
+            {/* route line */}
+            <path className="scene__route-casing" d={ROUTE_D} fill="none" />
+            <path className="scene__route" d={ROUTE_D} fill="none" />
 
+            {/* route points */}
             {routePoints.map((point, index) => (
               <g
                 key={point.tag}
@@ -186,22 +206,20 @@ export function HeroScene() {
                 <circle className="scene__pin-halo" r="18" />
                 <circle className="scene__pin-dot" r="10" />
                 <text className="scene__pin-index" textAnchor="middle" dy="4">{index + 1}</text>
+                <text className="scene__pin-label" x="14" y="-14">{point.tag}</text>
               </g>
             ))}
 
-            {/* minimal black sedan following the synthesized streets */}
-            <g className="scene__car" aria-hidden="true">
-              <g transform="scale(0.9)">
-                <ellipse className="scene__car-shadow" cx="0" cy="18" rx="40" ry="5" />
-                <path
-                  className="scene__car-body"
-                  d="M-42 4Q-41-3-30-5H-16L-6-16Q-3-19 4-19H22Q30-19 34-14L40-5L44 0Q46 4 44 7H-40Q-43 7-42 4Z"
-                />
-                <path className="scene__car-glass" d="M-11-5L-3-14H20L27-5Z" />
-                <circle className="scene__car-wheel" cx="-23" cy="8" r="7" />
-                <circle className="scene__car-wheel" cx="25" cy="8" r="7" />
-                <circle className="scene__car-hub" cx="-23" cy="8" r="3" />
-                <circle className="scene__car-hub" cx="25" cy="8" r="3" />
+            {/* car */}
+            <g className="scene__car" aria-hidden="true" style={{ offsetPath: `path('${ROUTE_D}')` } as React.CSSProperties}>
+              <g>
+                <ellipse className="scene__car-shadow" cx="0" cy="10" rx="20" ry="4" />
+                <path className="scene__car-body" d="M-22 2Q-21-3-14-4H-7L-2-10Q0-12 4-12H14Q18-12 20-9L23-4L25-1Q26 2 24 4H-20Q-22 4-22 2Z" />
+                <path className="scene__car-glass" d="M-5-4L-1-9H13L15-4Z" />
+                <circle className="scene__car-wheel" cx="-12" cy="4" r="4.5" />
+                <circle className="scene__car-wheel" cx="13" cy="4" r="4.5" />
+                <circle className="scene__car-hub" cx="-12" cy="4" r="1.8" />
+                <circle className="scene__car-hub" cx="13" cy="4" r="1.8" />
               </g>
             </g>
           </svg>
