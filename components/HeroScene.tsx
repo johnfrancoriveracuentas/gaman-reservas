@@ -223,16 +223,21 @@ export function HeroScene() {
               </g>
             ))}
 
-            {/* car */}
-            <g className="scene__car" aria-hidden="true" style={{ offsetPath: `path('${ROUTE_D}')` } as React.CSSProperties}>
+            {/* car: compact sedan facing right (direction of travel) */}
+            <g className="scene__car" aria-hidden="true">
               <g>
-                <ellipse className="scene__car-shadow" cx="0" cy="10" rx="20" ry="4" />
-                <path className="scene__car-body" d="M-22 2Q-21-3-14-4H-7L-2-10Q0-12 4-12H14Q18-12 20-9L23-4L25-1Q26 2 24 4H-20Q-22 4-22 2Z" />
-                <path className="scene__car-glass" d="M-5-4L-1-9H13L15-4Z" />
-                <circle className="scene__car-wheel" cx="-12" cy="4" r="4.5" />
-                <circle className="scene__car-wheel" cx="13" cy="4" r="4.5" />
-                <circle className="scene__car-hub" cx="-12" cy="4" r="1.8" />
-                <circle className="scene__car-hub" cx="13" cy="4" r="1.8" />
+                <ellipse className="scene__car-shadow" cx="0" cy="10" rx="21" ry="4" />
+                {/* three-box silhouette: trunk on the left, cabin in the middle, hood on the right */}
+                <path className="scene__car-body" d="M-26 3Q-26-2-22-3L-14-4L-8-9Q-6-11-2-11H8Q12-11 15-8L20-4H23Q26-3 27 1Q27 4 24 4H-23Q-26 4-26 3Z" />
+                <path className="scene__car-glass" d="M-12-4L-7-9H0V-4Z" />
+                <path className="scene__car-glass" d="M2-9H8Q11-9 13-6L15-4H2Z" />
+                <path className="scene__car-pillar" d="M1-9V-4M-12-4V3M15-4V3" />
+                <path className="scene__car-light" d="M23-2L26 0V2H22Z" />
+                <path className="scene__car-tail" d="M-26-1L-22-2V1H-25Z" />
+                <circle className="scene__car-wheel" cx="-16" cy="4" r="5" />
+                <circle className="scene__car-wheel" cx="14" cy="4" r="5" />
+                <circle className="scene__car-hub" cx="-16" cy="4" r="2" />
+                <circle className="scene__car-hub" cx="14" cy="4" r="2" />
               </g>
             </g>
           </svg>

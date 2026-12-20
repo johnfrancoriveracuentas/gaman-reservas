@@ -2076,20 +2076,32 @@ body {
 .scene__pin:focus-visible .scene__pin-dot { stroke-width: 5; }
 @keyframes pin-pulse { 0% { transform: scale(0.65); opacity: 0.9; } 70% { transform: scale(1.6); opacity: 0; } 100% { opacity: 0; } }
 
-/* car follows the actual route path */
+/* car follows the street route and rotates at every corner */
 .scene__car {
-  offset-rotate: auto;
+  transform-box: view-box;
+  transform-origin: 0 0;
   animation: drive-route 9s linear infinite;
 }
 .scene__visual:hover .scene__car,
 .scene__visual.is-paused .scene__car { animation-play-state: paused; }
 @keyframes drive-route {
-  0% { offset-distance: 0%; }
-  100% { offset-distance: 100%; }
+  0%     { transform: translate(176px, 228px) rotate(0deg); }
+  33.96% { transform: translate(392px, 228px) rotate(0deg); }
+  33.97% { transform: translate(392px, 228px) rotate(-90deg); }
+  47.80% { transform: translate(392px, 140px) rotate(-90deg); }
+  47.81% { transform: translate(392px, 140px) rotate(0deg); }
+  81.76% { transform: translate(608px, 140px) rotate(0deg); }
+  81.77% { transform: translate(608px, 140px) rotate(90deg); }
+  88.68% { transform: translate(608px, 184px) rotate(90deg); }
+  88.69% { transform: translate(608px, 184px) rotate(0deg); }
+  100%   { transform: translate(680px, 184px) rotate(0deg); }
 }
 .scene__car-shadow { fill: rgba(29, 29, 31, 0.16); }
 .scene__car-body { fill: #171719; }
 .scene__car-glass { fill: #6a6e74; }
+.scene__car-pillar { fill: none; stroke: #0b0b0c; stroke-width: 1; stroke-linecap: round; }
+.scene__car-light { fill: #f3d46a; }
+.scene__car-tail { fill: #d94a4a; }
 .scene__car-wheel { fill: #0c0c0d; }
 .scene__car-hub { fill: #e2e3e5; }
 
