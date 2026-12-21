@@ -6,7 +6,11 @@ import { formatMoney } from "@/lib/format";
 const faqs = [
   {
     q: "¿El precio puede cambiar al final del viaje?",
-    a: "El precio que ves se calcula con la ruta que indicas. Si agregas paradas, cambias el destino o el recojo se mueve, te avisamos el ajuste por WhatsApp antes de continuar.",
+    a: "No. El precio que ves se calcula con tu ruta real e incluye los recargos que aparecen en el desglose (nocturno o aeropuerto, si aplican). Solo cambiaría si tú pides modificar paradas, destino u horario; en ese caso te avisamos el nuevo monto por WhatsApp y lo confirmas antes de continuar.",
+  },
+  {
+    q: "¿El recargo nocturno o de aeropuerto ya está incluido?",
+    a: `Sí. Si tu recojo es entre 10:00 p. m. y 6:00 a. m. o incluye el aeropuerto, el recargo se muestra en el desglose antes de reservar y queda incluido en el precio cerrado. No hay cobros sorpresa al final.`,
   },
   {
     q: "¿Cómo coordino un cambio o una cancelación?",
@@ -18,11 +22,11 @@ const faqs = [
   },
   {
     q: "¿Cuántas personas y maletas entran?",
-    a: `El servicio es en un sedán Nissan Tiida, ideal para hasta ${maxPassengers} pasajeros. En maletera entran cómodamente 2 maletas grandes (o 3 medianas) y mochilas pequeñas. Si viajan con más equipaje, escríbenos antes por WhatsApp para coordinarlo.`,
+    a: `El servicio es en un sedán Nissan Tiida, ideal para hasta ${maxPassengers} pasajeros. En maletera entran cómodamente 2 maletas grandes (o 3 medianas) y mochilas pequeñas. Si viajan con más equipaje o bultos grandes, escríbenos antes por WhatsApp para coordinarlo.`,
   },
   {
-    q: "¿Puedo hacer varias paradas?",
-    a: "Sí. En el formulario toca “+ Agregar parada”, escribe la dirección o márcala en el mapa. Puedes agregar hasta 3 paradas y el precio se recalcula con la ruta completa.",
+    q: "¿Puedo hacer varias paradas? ¿Cuánto cuesta la espera?",
+    a: "Sí. En el formulario toca “+ Agregar parada”, escribe la dirección o márcala en el mapa. Puedes agregar hasta 3 paradas y el precio se recalcula con la ruta real (km y tiempo), sin tarifa oculta por parada. La espera breve para subir o bajar pasajeros está considerada; si necesitas una espera larga, la coordinamos por WhatsApp antes de confirmar.",
   },
   {
     q: "¿Viajan fuera de Lima?",
@@ -30,7 +34,11 @@ const faqs = [
   },
   {
     q: "¿Puedo pagar con tarjeta o en efectivo?",
-    a: "No. Trabajamos solo con Yape y Plin para que puedas pagar fácil desde tu celular. Pagas y nos dejas el número de operación al confirmar.",
+    a: "Por ahora solo trabajamos con Yape o Plin para confirmar el servicio de forma rápida y verificable. Antes de pagar te atendemos por WhatsApp, te confirmamos el monto exacto y, cuando envíes tu número de operación, lo verificamos manualmente.",
+  },
+  {
+    q: "¿Cómo sé que mi pago fue recibido?",
+    a: `Después de pagar el monto exacto por Yape o Plin al ${payment.yape} (titular ${payment.holder}), envíanos el número de operación por WhatsApp. Lo verificamos manualmente y te respondemos con la confirmación de tu reserva. No hay cobros automáticos.`,
   },
 ];
 
@@ -168,34 +176,38 @@ export default function Home() {
           <div className="section__head">
             <h2>Paga con Yape o Plin</h2>
             <p>
-              Sin tarjeta, sin POS y sin comisión por reserva. Al confirmar te mostramos el número, el
-              titular y el monto exacto.
+              Sin tarjeta, sin POS y sin comisión por reserva. No hay cobros automáticos: pagas solo cuando
+              coordinamos tu servicio por WhatsApp.
             </p>
           </div>
           <div className="pays">
             <article className="pay">
-              <h3>Yape</h3>
+              <h3>1. Coordina por WhatsApp</h3>
               <p>
-                Transfiere al número <strong>{payment.yape}</strong> a nombre de {payment.holder}. Deja tu
-                código de reserva en el mensaje.
+                Al reservar te atendemos por WhatsApp para confirmar horario, ruta y disponibilidad. Si
+                prefieres, escríbenos o llámanos antes de pagar al{" "}
+                <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noreferrer">
+                  {site.phone}
+                </a>
+                .
               </p>
-              <span className="pay__tag pay__tag--on">Disponible</span>
+              <span className="pay__tag">Atención real</span>
             </article>
             <article className="pay">
-              <h3>Plin</h3>
+              <h3>2. Paga el monto exacto</h3>
               <p>
-                Mismo número y mismo titular, desde la app de tu banco. Sirve para cualquier billetera
-                afiliada a Plin.
+                Transfiere por Yape o Plin al <strong>{payment.yape}</strong> a nombre de{" "}
+                <strong>{payment.holder}</strong>. Te indicamos el monto exacto de tu reserva antes de pagar.
               </p>
-              <span className="pay__tag pay__tag--on">Disponible</span>
+              <span className="pay__tag pay__tag--on">Yape / Plin</span>
             </article>
             <article className="pay">
-              <h3>Confirmación</h3>
+              <h3>3. Envía tu operación</h3>
               <p>
-                Después de pagar, registra el número de operación en tu reserva. Lo revisamos y te
-                confirmamos por WhatsApp.
+                Envíanos el número de operación por WhatsApp. Lo verificamos manualmente y te respondemos con
+                la confirmación escrita de tu reserva.
               </p>
-              <span className="pay__tag">Manual</span>
+              <span className="pay__tag">Verificación manual</span>
             </article>
           </div>
         </section>
@@ -270,7 +282,7 @@ export default function Home() {
             <span>
               © {new Date().getFullYear()} {site.name}. {site.address}.
             </span>
-            <span>Las tarifas mostradas son estimados y se confirman antes del viaje.</span>
+            <span>La tarifa se calcula con tu ruta y se confirma por WhatsApp antes del viaje.</span>
           </div>
         </div>
       </footer>

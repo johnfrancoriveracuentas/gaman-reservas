@@ -340,44 +340,6 @@ export function QuoteForm() {
                 full
               />
 
-              {stops.map((stop, index) => (
-                <div key={stop.id} className="field--full stop-field">
-                  <div className="stop-field__head">
-                    <span className="stop-field__label">Parada {index + 1} (opcional)</span>
-                    <button
-                      type="button"
-                      className="btn btn--small"
-                      onClick={() => removeStop(stop.id)}
-                    >
-                      Quitar
-                    </button>
-                  </div>
-                  <LocationField
-                    label={`Parada ${index + 1}`}
-                    placeholder="Ej.: recoger a alguien, hotel, centro comercial"
-                    value={stop.value}
-                    point={stop.point}
-                    onChange={(value) => updateStop(stop.id, { value, point: stop.point && value === stop.point.label ? stop.point : null })}
-                    onPointChange={(point) => updateStop(stop.id, { point, value: point?.label ?? stop.value })}
-                    full
-                  />
-                </div>
-              ))}
-
-              <div className="field field--full">
-                <button
-                  type="button"
-                  className="btn btn--small"
-                  onClick={() => setStops((current) => (current.length < MAX_STOPS ? [...current, newStop()] : current))}
-                  disabled={stops.length >= MAX_STOPS}
-                >
-                  + Agregar parada
-                </button>
-                <p className="note note--tight">
-                  Puedes agregar hasta {MAX_STOPS} paradas. El precio se recalcula con la ruta completa.
-                </p>
-              </div>
-
               <LocationField
                 label="Hasta"
                 placeholder="Miraflores, Lima"
@@ -387,6 +349,47 @@ export function QuoteForm() {
                 onPointChange={setDestinationPoint}
                 full
               />
+
+              <div className="field field--full stop-suggest">
+                <div className="stop-field__head">
+                  <span className="stop-field__label">¿Vas a parar en el camino? (opcional)</span>
+                  <button
+                    type="button"
+                    className="btn btn--small"
+                    onClick={() => setStops((current) => (current.length < MAX_STOPS ? [...current, newStop()] : current))}
+                    disabled={stops.length >= MAX_STOPS}
+                  >
+                    + Agregar parada
+                  </button>
+                </div>
+                <p className="note note--tight">
+                  No reemplaza tu destino final. Si agregas paradas, la ruta se calcula en orden: recojo → paradas → destino.
+                </p>
+              </div>
+
+              {stops.map((stop, index) => (
+                <div key={stop.id} className="field--full stop-field">
+                  <div className="stop-field__head">
+                    <span className="stop-field__label">Parada intermedia {index + 1} (en el camino)</span>
+                    <button
+                      type="button"
+                      className="btn btn--small"
+                      onClick={() => removeStop(stop.id)}
+                    >
+                      Quitar
+                    </button>
+                  </div>
+                  <LocationField
+                    label={`Parada intermedia ${index + 1}`}
+                    placeholder="Ej.: recoger a alguien, hotel, centro comercial"
+                    value={stop.value}
+                    point={stop.point}
+                    onChange={(value) => updateStop(stop.id, { value, point: stop.point && value === stop.point.label ? stop.point : null })}
+                    onPointChange={(point) => updateStop(stop.id, { point, value: point?.label ?? stop.value })}
+                    full
+                  />
+                </div>
+              ))}
 
               <div className="field field--full schedule-field">
                 <div className="schedule-field__top">
@@ -520,7 +523,7 @@ export function QuoteForm() {
             {quote ? (
               <div className="quote__result" aria-live="polite">
                 <div className="quote__result-label">
-                  Tu precio estimado · ruta verificada de {quote.distanceKm.toFixed(1)} km, aprox. {Math.round(quote.durationMin)} min.
+                  Tu precio para esta ruta · {quote.distanceKm.toFixed(1)} km, aprox. {Math.round(quote.durationMin)} min.
                 </div>
                 <div className="quote__price">{money.format(quote.priceCents / 100)}</div>
                 <p className="quote__price-note">Precio cerrado para este servicio privado. Sin comisión por reserva.</p>
@@ -533,7 +536,7 @@ export function QuoteForm() {
                   ))}
                 </div>
                 <p className="quote__fineprint">
-                  Incluye la coordinación de tu recojo y un horario reservado solo para ti. Si agregas o cambias paradas o la ruta, lo confirmamos por WhatsApp antes de salir.
+                  Precio final para esta ruta. Ya incluye los recargos mostrados (nocturno o aeropuerto) cuando aplican. No hay cobros sorpresa. Solo cambiaría si tú pides modificar paradas, destino u horario: te confirmamos el nuevo monto por WhatsApp antes de salir.
                 </p>
               </div>
             ) : (
