@@ -2065,6 +2065,10 @@ body {
   background: var(--color-paper-2);
 }
 
+.quote__pay--full {
+  margin-top: 12px;
+}
+
 .quote__pay-head {
   display: flex;
   align-items: center;
@@ -2088,8 +2092,27 @@ body {
   line-height: 1.5;
 }
 
+.quote__pay-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 12px 20px;
+  align-items: start;
+}
+
+.quote__pay-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.quote__pay-main .quote__pay-amount,
+.quote__pay-main .quote__pay-note {
+  margin: 0;
+}
+
 .quote__pay-steps {
-  margin: var(--space-sm) 0 0;
+  margin: 0;
   padding-left: 20px;
   color: var(--color-muted);
   font-size: 12px;

@@ -731,33 +731,6 @@ export function QuoteForm() {
                     </p>
                   </div>
                 )}
-
-                <div className="quote__pay">
-                  <div className="quote__pay-head">
-                    <h3>Paga con Yape o Plin</h3>
-                    <span className="pay__tag pay__tag--on">Monto exacto</span>
-                  </div>
-                  {quote ? (
-                    <p className="quote__pay-amount">
-                      Transfiere <strong>{money.format(quote.priceCents / 100)}</strong> al{" "}
-                      <strong>{payment.yape}</strong> (titular <strong>{payment.holder}</strong>).
-                    </p>
-                  ) : (
-                    <p className="quote__pay-amount">
-                      Transfiere al <strong>{payment.yape}</strong> (titular <strong>{payment.holder}</strong>) el
-                      monto exacto que te confirmemos por WhatsApp.
-                    </p>
-                  )}
-                  <button type="button" className="btn btn--small" onClick={copyPaymentNumber}>
-                    {copied ? "Número copiado" : "Copiar número"}
-                  </button>
-                  <ol className="quote__pay-steps">
-                    <li>Coordina horario y ruta por WhatsApp.</li>
-                    <li>Paga el monto exacto por Yape o Plin.</li>
-                    <li>Envía el número de operación: verificamos el pago manualmente y te confirmamos por WhatsApp.</li>
-                  </ol>
-                  <p className="quote__pay-note">Sin tarjeta, sin POS y sin cobros automáticos.</p>
-                </div>
               </div>
 
               <div className="quote__result-side">
@@ -784,6 +757,37 @@ export function QuoteForm() {
                     </ul>
                   </div>
                 </aside>
+              </div>
+            </div>
+
+            <div className="quote__pay quote__pay--full">
+              <div className="quote__pay-head">
+                <h3>Paga con Yape o Plin</h3>
+                <span className="pay__tag pay__tag--on">Monto exacto</span>
+              </div>
+              <div className="quote__pay-grid">
+                <div className="quote__pay-main">
+                  {quote ? (
+                    <p className="quote__pay-amount">
+                      Transfiere <strong>{money.format(quote.priceCents / 100)}</strong> al{" "}
+                      <strong>{payment.yape}</strong> (titular <strong>{payment.holder}</strong>).
+                    </p>
+                  ) : (
+                    <p className="quote__pay-amount">
+                      Transfiere al <strong>{payment.yape}</strong> (titular <strong>{payment.holder}</strong>) el
+                      monto exacto que te confirmemos por WhatsApp.
+                    </p>
+                  )}
+                  <button type="button" className="btn btn--small" onClick={copyPaymentNumber}>
+                    {copied ? "Número copiado" : "Copiar número"}
+                  </button>
+                  <p className="quote__pay-note">Sin tarjeta, sin POS y sin cobros automáticos.</p>
+                </div>
+                <ol className="quote__pay-steps">
+                  <li>Coordina horario y ruta por WhatsApp.</li>
+                  <li>Paga el monto exacto por Yape o Plin.</li>
+                  <li>Envía el número de operación: verificamos el pago manualmente y te confirmamos por WhatsApp.</li>
+                </ol>
               </div>
             </div>
 
