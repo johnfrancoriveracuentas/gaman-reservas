@@ -1801,6 +1801,153 @@ body {
   border-left: 1px solid var(--color-rule);
 }
 
+/* ---------- quote result + payment ---------- */
+
+.quote__result-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.quote__result-head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.quote__result-kicker {
+  font-family: var(--font-outlier);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.quote__result-meta {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.quote__result-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 12px;
+  margin-top: var(--space-sm);
+}
+
+.quote__result-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.quote__result-grid .quote__result {
+  margin-top: 0;
+}
+
+.quote__pay,
+.quote__whatsapp {
+  padding: 16px;
+  border: 1px solid var(--color-rule);
+  border-radius: 16px;
+  background: var(--color-paper-2);
+}
+
+.quote__pay-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-xs);
+}
+
+.quote__pay-head h3,
+.quote__whatsapp h3,
+.quote__details h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.quote__pay-amount {
+  margin: 0 0 var(--space-xs);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.quote__pay-steps {
+  margin: var(--space-sm) 0 0;
+  padding-left: 20px;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.quote__pay-steps li + li {
+  margin-top: 4px;
+}
+
+.quote__pay-note {
+  margin: var(--space-xs) 0 0;
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+.quote__whatsapp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  border-color: rgba(29, 29, 31, 0.2);
+  background: #f5f5f7;
+}
+
+.quote__whatsapp p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+.quote__whatsapp .btn {
+  margin-top: auto;
+}
+
+.quote__whatsapp a:not(.btn) {
+  color: var(--color-ink);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.quote__whatsapp-note {
+  font-size: 11px !important;
+}
+
+.quote__details {
+  margin-top: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-rule);
+}
+
+.quote__error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-top: var(--space-xs);
+}
+
+@media (max-width: 48rem) {
+  .quote__result-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .booking-map {
   margin-top: var(--space-xl);
   border: var(--rule-bar) solid var(--color-rule);

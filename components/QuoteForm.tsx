@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { maxLuggage, maxPassengers, site } from "@/lib/config";
+import { maxLuggage, maxPassengers, payment, site } from "@/lib/config";
 import { LocationField } from "./LocationField";
 import { MapCanvas, type MapPoint } from "./MapCanvas";
 
@@ -151,6 +151,7 @@ export function QuoteForm() {
   const [minDate, setMinDate] = useState("");
   const [pickMode, setPickMode] = useState<"origin" | "destination" | { stopId: string }>("origin");
   const [locating, setLocating] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     const today = todayInSiteZone();
@@ -264,6 +265,17 @@ export function QuoteForm() {
     const stop = newStop();
     setStops((current) => [...current, stop]);
     setPickMode({ stopId: stop.id });
+  }
+
+  async function copyPaymentNumber() {
+    const digits = payment.yape.replace(/[^\d]/g, "");
+    try {
+      await navigator.clipboard.writeText(digits);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setCopied(false);
+    }
   }
 
   function isPickMode(mode: "origin" | "destination" | { stopId: string }): boolean {
@@ -394,6 +406,17 @@ export function QuoteForm() {
   const routeStops = quote?.stops ?? activeStops().map((s) => s.point).filter((p): p is MapPoint => p !== null);
   const previewPoints = [originPoint, ...routeStops, destinationPoint].filter((p): p is MapPoint => p !== null);
   const previewGeometry: Array<[number, number]> = previewPoints.map((p) => [p.lat, p.lon]);
+  const whatsappMessage = [
+    "Hola GAMAN, acabo de cotizar un traslado:",
+    `Desde: ${origin || "por definir"}`,
+    ...activeStops().map((s, i) => `Parada ${i + 1}: ${s.value}`),
+    `Hasta: ${destination || "por definir"}`,
+    `Recojo: ${date || "por definir"} ${time || ""}`.trim(),
+    `${passengers} ${passengers === 1 ? "pasajero" : "pasajeros"}, ${luggage} ${luggage === 1 ? "maleta" : "maletas"}`,
+    quote ? `Precio cerrado: ${money.format(quote.priceCents / 100)}` : "Precio por confirmar",
+    "Quiero coordinar la confirmación y el pago.",
+  ].join("\n");
+  const whatsappHref = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(whatsappMessage)}`;
   const today = minDate || todayInSiteZone();
   const tomorrow = today ? dateWithOffset(today, 1) : "";
   const quickTimes = ["06:00", "08:00", "10:00", "14:00", "18:00", "21:00"];
@@ -639,9 +662,14 @@ export function QuoteForm() {
             {error ? (
               <div className="quote__error" role="alert">
                 {error}
-                <button type="button" className="btn btn--small btn--block mt-sm" onClick={requestManual}>
-                  Pedir cotización por WhatsApp
-                </button>
+                <div className="quote__error-actions">
+                  <a className="btn btn--small" href={whatsappHref} target="_blank" rel="noreferrer">
+                    Escribir por WhatsApp
+                  </a>
+                  <button type="button" className="btn btn--small" onClick={requestManual}>
+                    Ver cómo pagar
+                  </button>
+                </div>
               </div>
             ) : null}
 
@@ -656,62 +684,99 @@ export function QuoteForm() {
           </form>
         ) : (
           <form onSubmit={submitBooking} noValidate>
-            <button type="button" className="btn btn--small" onClick={() => setStep("quote")} disabled={loading}>
-              Editar viaje
-            </button>
-
-            <div className="cells mt-md">
-              <div className="field">
-                <span>Ruta</span>
+            <div className="quote__result-head">
+              <div>
+                <span className="quote__result-kicker">Tu cotización</span>
                 <strong className="value-line">
                   {origin}
                   {activeStops().length ? ` → ${activeStops().map((s) => s.value).join(" → ")}` : ""} → {destination}
                 </strong>
-              </div>
-              <div className="field">
-                <span>Recojo</span>
-                <strong className="value-line">
-                  {date ? `${date.split("-").reverse().join("/")}, ${time || "hora por definir"}` : "Por definir"}
-                </strong>
-              </div>
-              <div className="field">
-                <span>Pasajeros y maletas</span>
-                <strong className="value-line">
+                <span className="quote__result-meta">
+                  {date ? `${date.split("-").reverse().join("/")}, ${time || "hora por definir"}` : "Por definir"} ·{" "}
                   {passengers} {passengers === 1 ? "pasajero" : "pasajeros"}, {luggage}{" "}
                   {luggage === 1 ? "maleta" : "maletas"}
-                </strong>
+                </span>
               </div>
+              <button type="button" className="btn btn--small" onClick={() => setStep("quote")} disabled={loading}>
+                Editar ruta
+              </button>
             </div>
 
-            {quote ? (
-              <div className="quote__result" aria-live="polite">
-                <div className="quote__result-label">
-                  Tu precio para esta ruta · {quote.distanceKm.toFixed(1)} km, aprox. {Math.round(quote.durationMin)} min.
-                </div>
-                <div className="quote__price">{money.format(quote.priceCents / 100)}</div>
-                <p className="quote__price-note">Precio cerrado para este servicio privado. Sin comisión por reserva.</p>
-                <div className="breakdown">
-                  {quote.lines.map((line) => (
-                    <div key={line.label}>
-                      <span>{line.label}</span>
-                      <span>{money.format(line.cents / 100)}</span>
+            <div className="quote__result-grid">
+              <div className="quote__result-main">
+                {quote ? (
+                  <div className="quote__result" aria-live="polite">
+                    <div className="quote__result-label">
+                      Precio cerrado · {quote.distanceKm.toFixed(1)} km, aprox. {Math.round(quote.durationMin)} min.
                     </div>
-                  ))}
+                    <div className="quote__price">{money.format(quote.priceCents / 100)}</div>
+                    <p className="quote__price-note">Precio cerrado para este servicio privado. Sin comisión por reserva.</p>
+                    <div className="breakdown">
+                      {quote.lines.map((line) => (
+                        <div key={line.label}>
+                          <span>{line.label}</span>
+                          <span>{money.format(line.cents / 100)}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <p className="quote__fineprint">
+                      Precio final para esta ruta. Ya incluye los recargos mostrados (nocturno o aeropuerto) cuando aplican. No hay cobros sorpresa. Solo cambiaría si tú pides modificar paradas, destino u horario: te confirmamos el nuevo monto por WhatsApp antes de salir.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="quote__result">
+                    <div className="quote__result-label">Precio</div>
+                    <div className="quote__price">Por confirmar</div>
+                    <p className="mt-sm text-sm">
+                      No pudimos calcular la ruta automáticamente. Escríbenos por WhatsApp y te confirmamos el
+                      monto exacto antes de pagar.
+                    </p>
+                  </div>
+                )}
+
+                <div className="quote__pay">
+                  <div className="quote__pay-head">
+                    <h3>Paga con Yape o Plin</h3>
+                    <span className="pay__tag pay__tag--on">Monto exacto</span>
+                  </div>
+                  {quote ? (
+                    <p className="quote__pay-amount">
+                      Transfiere <strong>{money.format(quote.priceCents / 100)}</strong> al{" "}
+                      <strong>{payment.yape}</strong> (titular <strong>{payment.holder}</strong>).
+                    </p>
+                  ) : (
+                    <p className="quote__pay-amount">
+                      Transfiere al <strong>{payment.yape}</strong> (titular <strong>{payment.holder}</strong>) el
+                      monto exacto que te confirmemos por WhatsApp.
+                    </p>
+                  )}
+                  <button type="button" className="btn btn--small" onClick={copyPaymentNumber}>
+                    {copied ? "Número copiado" : "Copiar número"}
+                  </button>
+                  <ol className="quote__pay-steps">
+                    <li>Coordina horario y ruta por WhatsApp.</li>
+                    <li>Paga el monto exacto por Yape o Plin.</li>
+                    <li>Envía el número de operación: verificamos el pago manualmente y te confirmamos por WhatsApp.</li>
+                  </ol>
+                  <p className="quote__pay-note">Sin tarjeta, sin POS y sin cobros automáticos.</p>
                 </div>
-                <p className="quote__fineprint">
-                  Precio final para esta ruta. Ya incluye los recargos mostrados (nocturno o aeropuerto) cuando aplican. No hay cobros sorpresa. Solo cambiaría si tú pides modificar paradas, destino u horario: te confirmamos el nuevo monto por WhatsApp antes de salir.
-                </p>
               </div>
-            ) : (
-              <div className="quote__result">
-                <div className="quote__result-label">Precio</div>
-                <div className="quote__price">Por confirmar</div>
-                <p className="mt-sm text-sm">
-                  No pudimos calcular la ruta automáticamente. Te enviamos el precio por WhatsApp antes de
-                  confirmar el viaje.
+
+              <aside className="quote__whatsapp">
+                <h3>¿Prefieres hablar por WhatsApp?</h3>
+                <p>
+                  Si quieres confirmar el pago, enviar tu número de operación o dar detalles (vuelo, referencia,
+                  paradas), escríbenos. El mensaje ya lleva tu ruta{quote ? " y tu precio" : ""} lista.
                 </p>
-              </div>
-            )}
+                <a className="btn btn--ink btn--block" href={whatsappHref} target="_blank" rel="noreferrer">
+                  Escribir por WhatsApp
+                </a>
+                <p className="quote__whatsapp-phone">
+                  O llámanos al <a href={`tel:${site.phone.replace(/[^\d+]/g, "")}`}>{site.phone}</a>
+                </p>
+                <p className="quote__whatsapp-note">Atención directa, sin registro ni cuenta.</p>
+              </aside>
+            </div>
 
             {quote && quote.geometry.length > 0 ? (
               <div className="quote__map-wrap">
@@ -729,63 +794,70 @@ export function QuoteForm() {
               </div>
             ) : null}
 
-            <div className="cells mt-md">
-              <label className="field">
-                <span>Nombre</span>
-                <input
-                  value={customerName}
-                  onChange={(event) => setCustomerName(event.target.value)}
-                  placeholder="Tu nombre"
-                  autoComplete="name"
-                />
-              </label>
-              <label className="field">
-                <span>WhatsApp</span>
-                <input
-                  value={customerPhone}
-                  onChange={(event) => setCustomerPhone(event.target.value)}
-                  placeholder="+51 999 999 999"
-                  inputMode="tel"
-                  autoComplete="tel"
-                />
-              </label>
-              <label className="field">
-                <span>Correo (opcional)</span>
-                <input
-                  type="email"
-                  value={customerEmail}
-                  onChange={(event) => setCustomerEmail(event.target.value)}
-                  placeholder="tu@correo.com"
-                  autoComplete="email"
-                />
-              </label>
-              <label className="field field--full">
-                <span>Detalles para el conductor (opcional)</span>
-                <textarea
-                  value={notes}
-                  onChange={(event) => setNotes(event.target.value)}
-                  placeholder="Número de vuelo, referencia exacta, silla para niño, equipaje especial..."
-                  rows={2}
-                />
-              </label>
-            </div>
-
-            {error ? (
-              <div className="quote__error" role="alert">
-                {error}
+            <div className="quote__details">
+              <h3>Registra tus datos para confirmar la reserva</h3>
+              <p className="note note--tight">
+                Sin crear cuenta. Nos sirve para identificarte al verificar tu pago; también puedes coordinar
+                directo por WhatsApp si lo prefieres.
+              </p>
+              <div className="cells mt-sm">
+                <label className="field">
+                  <span>Nombre</span>
+                  <input
+                    value={customerName}
+                    onChange={(event) => setCustomerName(event.target.value)}
+                    placeholder="Tu nombre"
+                    autoComplete="name"
+                  />
+                </label>
+                <label className="field">
+                  <span>WhatsApp</span>
+                  <input
+                    value={customerPhone}
+                    onChange={(event) => setCustomerPhone(event.target.value)}
+                    placeholder="+51 999 999 999"
+                    inputMode="tel"
+                    autoComplete="tel"
+                  />
+                </label>
+                <label className="field">
+                  <span>Correo (opcional)</span>
+                  <input
+                    type="email"
+                    value={customerEmail}
+                    onChange={(event) => setCustomerEmail(event.target.value)}
+                    placeholder="tu@correo.com"
+                    autoComplete="email"
+                  />
+                </label>
+                <label className="field field--full">
+                  <span>Detalles para el conductor (opcional)</span>
+                  <textarea
+                    value={notes}
+                    onChange={(event) => setNotes(event.target.value)}
+                    placeholder="Número de vuelo, referencia exacta, silla para niño, equipaje especial..."
+                    rows={2}
+                  />
+                </label>
               </div>
-            ) : null}
 
-            <div className="quote__actions">
-              <button type="submit" className="btn btn--ink btn--block" disabled={loading}>
-                {loading ? "Guardando..." : manual ? "Enviar solicitud" : "Confirmar reserva"}
-              </button>
+              {error ? (
+                <div className="quote__error" role="alert">
+                  {error}
+                </div>
+              ) : null}
+
+              <div className="quote__actions">
+                <button type="submit" className="btn btn--ink btn--block" disabled={loading}>
+                  {loading ? "Guardando..." : manual ? "Enviar solicitud" : "Confirmar reserva"}
+                </button>
+              </div>
+              <p className="quote__hint">
+                {manual
+                  ? "Te escribimos por WhatsApp con el precio, la disponibilidad y el número para pagar."
+                  : "Reservas ahora y pagas con Yape o Plin. Si agregas o cambias paradas o la ruta, te confirmamos el ajuste por WhatsApp."}
+              </p>
             </div>
-            <p className="quote__hint">
-              {manual
-                ? "Te escribimos por WhatsApp con el precio, la disponibilidad y el número para pagar."
-                : "Reservas ahora y pagas con Yape o Plin. Si agregas o cambias paradas o la ruta, te confirmamos el ajuste por WhatsApp."}
-            </p>
           </form>
         )}
       </div>
