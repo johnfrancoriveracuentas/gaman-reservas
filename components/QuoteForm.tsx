@@ -774,16 +774,16 @@ export function QuoteForm() {
                     O llámanos al <a href={`tel:${site.phone.replace(/[^\d+]/g, "")}`}>{site.phone}</a>
                   </p>
                   <p className="quote__whatsapp-note">Atención directa, sin registro ni cuenta.</p>
-                </aside>
 
-                <div className="quote__side-info">
-                  <p className="quote__side-info-title">Tu servicio incluye</p>
-                  <ul>
-                    <li>Sedán Nissan Tiida privado · hasta {maxPassengers} pasajeros y {maxLuggage} maletas</li>
-                    <li>Precio cerrado: recargos mostrados en el desglose, sin cobros extra</li>
-                    <li>Conductor asignado y pago verificado manualmente</li>
-                  </ul>
-                </div>
+                  <div className="quote__side-info">
+                    <p className="quote__side-info-title">Tu servicio incluye</p>
+                    <ul>
+                      <li>Sedán Nissan Tiida privado · hasta {maxPassengers} pasajeros y {maxLuggage} maletas</li>
+                      <li>Precio cerrado: recargos mostrados en el desglose, sin cobros extra</li>
+                      <li>Conductor asignado y pago verificado manualmente</li>
+                    </ul>
+                  </div>
+                </aside>
               </div>
             </div>
 

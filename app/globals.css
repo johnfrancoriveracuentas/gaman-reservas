@@ -1999,7 +1999,7 @@ body {
 .quote__result-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-  align-items: stretch;
+  align-items: start;
   gap: 12px;
   margin-top: var(--space-sm);
 }
@@ -2013,11 +2013,9 @@ body {
 }
 
 .quote__side-info {
-  flex: 1;
-  padding: 14px 16px;
-  border: 1px solid var(--color-rule);
-  border-radius: 16px;
-  background: var(--color-paper-2);
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(29, 29, 31, 0.14);
 }
 
 .quote__side-info-title {
