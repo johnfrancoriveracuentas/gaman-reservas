@@ -91,12 +91,36 @@ export default function Home() {
                   <strong>Yape o Plin</strong>
                 </li>
               </ul>
+
+              <div className="hero__includes">
+                <p className="hero__includes-title">Lo que ya va incluido en tu precio</p>
+                <ul>
+                  <li>Sedán <strong>Nissan Tiida</strong> solo para ti · hasta 4 pasajeros y 3 maletas</li>
+                  <li>Recargos de aeropuerto y nocturno <strong>mostrados antes de pagar</strong></li>
+                  <li>Hasta <strong>3 paradas</strong> calculadas con tu ruta real</li>
+                  <li>Conductor asignado y coordinación directa por <strong>WhatsApp</strong></li>
+                </ul>
+              </div>
+
+              <div className="hero__paystrip">
+                <div>
+                  <span>Pago con Yape o Plin · monto exacto</span>
+                  <strong>{payment.yape}</strong>
+                  <small>Titular: {payment.holder} · verificación manual</small>
+                </div>
+                <a
+                  className="btn btn--small"
+                  href={`https://wa.me/${site.whatsapp}?text=${encodeURIComponent("Hola GAMAN, tengo una consulta sobre un traslado.")}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Consultar
+                </a>
+              </div>
             </div>
             <QuoteForm />
           </div>
         </section>
-
-        <HeroScene />
 
         <section className="section container" id="como">
           <div className="section__head">
@@ -121,6 +145,8 @@ export default function Home() {
             </article>
           </div>
         </section>
+
+        <HeroScene />
 
         <section className="section container" id="tarifas">
           <div className="section__head">

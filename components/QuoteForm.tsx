@@ -443,31 +443,53 @@ export function QuoteForm() {
                   {locating ? "Ubicando…" : "Usar mi ubicación"}
                 </button>
               </div>
-              <div className="quote__map-modes" role="group" aria-label="Punto a marcar en el mapa">
-                <button
-                  type="button"
-                  className={`pick-chip${isPickMode("origin") ? " is-active" : ""}`}
-                  onClick={() => setPickMode("origin")}
-                >
-                  Recojo
-                </button>
-                <button
-                  type="button"
-                  className={`pick-chip${isPickMode("destination") ? " is-active" : ""}`}
-                  onClick={() => setPickMode("destination")}
-                >
-                  Destino
-                </button>
-                {stops.map((stop, index) => (
+              <div className="quote__map-modes">
+                <div role="group" aria-label="Punto a marcar en el mapa" className="quote__map-chips">
                   <button
-                    key={stop.id}
                     type="button"
-                    className={`pick-chip${isPickMode({ stopId: stop.id }) ? " is-active" : ""}`}
-                    onClick={() => setPickMode({ stopId: stop.id })}
+                    className={`pick-chip${isPickMode("origin") ? " is-active" : ""}`}
+                    onClick={() => setPickMode("origin")}
                   >
-                    Parada {index + 1}
+                    Recojo
                   </button>
-                ))}
+                  <button
+                    type="button"
+                    className={`pick-chip${isPickMode("destination") ? " is-active" : ""}`}
+                    onClick={() => setPickMode("destination")}
+                  >
+                    Destino
+                  </button>
+                  {stops.map((stop, index) => (
+                    <button
+                      key={stop.id}
+                      type="button"
+                      className={`pick-chip${isPickMode({ stopId: stop.id }) ? " is-active" : ""}`}
+                      onClick={() => setPickMode({ stopId: stop.id })}
+                    >
+                      Parada {index + 1}
+                    </button>
+                  ))}
+                </div>
+                <div className="choice choice--inline" role="radiogroup" aria-label="Tipo de servicio">
+                  <label>
+                    <input
+                      type="radio"
+                      name="trip"
+                      checked={!roundTrip}
+                      onChange={() => setRoundTrip(false)}
+                    />
+                    Solo ida
+                  </label>
+                  <label>
+                    <input
+                      type="radio"
+                      name="trip"
+                      checked={roundTrip}
+                      onChange={() => setRoundTrip(true)}
+                    />
+                    Ida y vuelta
+                  </label>
+                </div>
               </div>
               <MapCanvas
                 className="quote__map quote__map--pick"
@@ -479,29 +501,8 @@ export function QuoteForm() {
               />
               <p className="quote__map-note">
                 <span>Toca el mapa para marcar <strong>{pickLabel}</strong></span>
-                {previewPoints.length > 1 ? <span>Línea referencial · la ruta exacta se calcula al cotizar</span> : null}
+                {previewPoints.length > 1 ? <span>Ruta referencial · se calcula al cotizar</span> : null}
               </p>
-            </div>
-
-            <div className="choice" role="radiogroup" aria-label="Tipo de servicio">
-              <label>
-                <input
-                  type="radio"
-                  name="trip"
-                  checked={!roundTrip}
-                  onChange={() => setRoundTrip(false)}
-                />
-                Solo ida
-              </label>
-              <label>
-                <input
-                  type="radio"
-                  name="trip"
-                  checked={roundTrip}
-                  onChange={() => setRoundTrip(true)}
-                />
-                Ida y vuelta
-              </label>
             </div>
 
             <div className="cells cells--2">
@@ -535,7 +536,7 @@ export function QuoteForm() {
 
               <div className="field field--full stop-suggest">
                 <div className="stop-field__head">
-                  <span className="stop-field__label">¿Vas a parar en el camino? (opcional)</span>
+                  <span className="stop-field__label">¿Paradas en el camino? <em>hasta 3, opcional</em></span>
                   <button
                     type="button"
                     className="btn btn--small"
@@ -545,9 +546,6 @@ export function QuoteForm() {
                     + Agregar parada
                   </button>
                 </div>
-                <p className="note note--tight">
-                  No reemplaza tu destino final. Si agregas paradas, la ruta se calcula en orden: recojo → paradas → destino.
-                </p>
               </div>
 
               {stops.map((stop, index) => (
@@ -679,7 +677,7 @@ export function QuoteForm() {
               </button>
             </div>
             <p className="quote__hint">
-              Partimos de tu ubicación actual. Toca el mapa o escribe la dirección para ajustar recojo y destino; si tienes paradas, agrégalas y el precio se calcula con la ruta completa.
+              Partimos de tu ubicación actual. Ajusta puntos en el mapa o escribe la dirección; el precio se calcula con la ruta completa.
             </p>
           </form>
         ) : (
@@ -794,11 +792,14 @@ export function QuoteForm() {
               </div>
             ) : null}
 
-            <div className="quote__details">
-              <h3>Registra tus datos para confirmar la reserva</h3>
+            <details className="quote__details">
+              <summary>
+                <span>Registrar mi reserva <em>sin crear cuenta</em></span>
+                <span className="quote__details-arrow" aria-hidden="true">▾</span>
+              </summary>
               <p className="note note--tight">
-                Sin crear cuenta. Nos sirve para identificarte al verificar tu pago; también puedes coordinar
-                directo por WhatsApp si lo prefieres.
+                Nos sirve para identificarte al verificar tu pago. Si prefieres, coordina directo por WhatsApp
+                usando el botón de arriba.
               </p>
               <div className="cells mt-sm">
                 <label className="field">
@@ -857,7 +858,7 @@ export function QuoteForm() {
                   ? "Te escribimos por WhatsApp con el precio, la disponibilidad y el número para pagar."
                   : "Reservas ahora y pagas con Yape o Plin. Si agregas o cambias paradas o la ruta, te confirmamos el ajuste por WhatsApp."}
               </p>
-            </div>
+            </details>
           </form>
         )}
       </div>
