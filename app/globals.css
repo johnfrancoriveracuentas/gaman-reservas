@@ -2209,6 +2209,9 @@ body {
   .quote__result-grid {
     grid-template-columns: 1fr;
   }
+  .quote__pay-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .booking-map {
