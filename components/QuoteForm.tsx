@@ -760,20 +760,31 @@ export function QuoteForm() {
                 </div>
               </div>
 
-              <aside className="quote__whatsapp">
-                <h3>¿Prefieres hablar por WhatsApp?</h3>
-                <p>
-                  Si quieres confirmar el pago, enviar tu número de operación o dar detalles (vuelo, referencia,
-                  paradas), escríbenos. El mensaje ya lleva tu ruta{quote ? " y tu precio" : ""} lista.
-                </p>
-                <a className="btn btn--ink btn--block" href={whatsappHref} target="_blank" rel="noreferrer">
-                  Escribir por WhatsApp
-                </a>
-                <p className="quote__whatsapp-phone">
-                  O llámanos al <a href={`tel:${site.phone.replace(/[^\d+]/g, "")}`}>{site.phone}</a>
-                </p>
-                <p className="quote__whatsapp-note">Atención directa, sin registro ni cuenta.</p>
-              </aside>
+              <div className="quote__result-side">
+                <aside className="quote__whatsapp">
+                  <h3>¿Prefieres hablar por WhatsApp?</h3>
+                  <p>
+                    Si quieres confirmar el pago, enviar tu número de operación o dar detalles (vuelo, referencia,
+                    paradas), escríbenos. El mensaje ya lleva tu ruta{quote ? " y tu precio" : ""} lista.
+                  </p>
+                  <a className="btn btn--ink btn--block" href={whatsappHref} target="_blank" rel="noreferrer">
+                    Escribir por WhatsApp
+                  </a>
+                  <p className="quote__whatsapp-phone">
+                    O llámanos al <a href={`tel:${site.phone.replace(/[^\d+]/g, "")}`}>{site.phone}</a>
+                  </p>
+                  <p className="quote__whatsapp-note">Atención directa, sin registro ni cuenta.</p>
+                </aside>
+
+                <div className="quote__side-info">
+                  <p className="quote__side-info-title">Tu servicio incluye</p>
+                  <ul>
+                    <li>Sedán Nissan Tiida privado · hasta {maxPassengers} pasajeros y {maxLuggage} maletas</li>
+                    <li>Precio cerrado: recargos mostrados en el desglose, sin cobros extra</li>
+                    <li>Conductor asignado y pago verificado manualmente</li>
+                  </ul>
+                </div>
+              </div>
             </div>
 
             {quote && quote.geometry.length > 0 ? (
