@@ -12,6 +12,11 @@ type Props = {
   onChange: (value: string) => void;
   onPointChange: (point: MapPoint | null) => void;
   full?: boolean;
+  active?: boolean;
+  onMapFocus?: () => void;
+  onFocus?: () => void;
+  onLocate?: () => void;
+  locating?: boolean;
 };
 
 function shortLabel(label: string): string {
@@ -32,6 +37,11 @@ export function LocationField({
   onChange,
   onPointChange,
   full = false,
+  active = false,
+  onMapFocus,
+  onFocus,
+  onLocate,
+  locating = false,
 }: Props) {
   const listId = useId();
   const inputId = useId();
@@ -101,7 +111,7 @@ export function LocationField({
   }
 
   return (
-    <div className={full ? "loc field field--full" : "loc field"}>
+    <div className={[full ? "loc field field--full" : "loc field", active ? "loc--active" : ""].filter(Boolean).join(" ")}>
       <label htmlFor={inputId}>{label}</label>
       <div className="loc__row">
         <input
@@ -113,7 +123,10 @@ export function LocationField({
             if (point && next !== point.label) onPointChange(null);
             setOpen(true);
           }}
-          onFocus={() => setOpen(true)}
+          onFocus={() => {
+            setOpen(true);
+            onFocus?.();
+          }}
           onBlur={() => {
             blurTimer.current = window.setTimeout(() => setOpen(false), 140);
           }}
@@ -124,10 +137,21 @@ export function LocationField({
           aria-controls={listId}
           aria-autocomplete="list"
         />
+        {onLocate ? (
+          <button
+            type="button"
+            className="loc__map"
+            onClick={onLocate}
+            disabled={locating}
+            aria-label="Usar mi ubicación actual"
+          >
+            <span aria-hidden="true">&#9673;</span> {locating ? "Ubicando…" : "Mi ubicación"}
+          </button>
+        ) : null}
         <button
           type="button"
           className="loc__map"
-          onClick={() => setMapOpen(true)}
+          onClick={() => (onMapFocus ? onMapFocus() : setMapOpen(true))}
           aria-label={`Elegir ${label.toLowerCase()} en el mapa`}
         >
           <span aria-hidden="true">&#9678;</span> Mapa

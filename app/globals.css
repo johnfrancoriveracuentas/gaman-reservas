@@ -1658,6 +1658,55 @@ body {
   background: var(--color-map-bg);
 }
 
+.map-canvas--pick,
+.map-canvas--pick .leaflet-grab {
+  cursor: crosshair;
+}
+
+.quote__planner {
+  border: var(--rule-bar) solid var(--color-rule);
+  background: var(--color-paper-2);
+  margin-bottom: 18px;
+}
+
+.quote__planner-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: 12px 14px;
+}
+
+.quote__planner-title {
+  font-family: var(--font-outlier);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.quote__map-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 14px 10px;
+}
+
+.quote__map--pick {
+  height: 300px;
+  border-top: 1px solid var(--color-rule);
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.loc--active input {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-pin-ring);
+}
+
+.loc--active > label {
+  color: var(--color-accent);
+}
+
 .leaflet-container {
   background: var(--color-map-bg);
   font-family: var(--font-body);

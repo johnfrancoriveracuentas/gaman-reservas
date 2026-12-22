@@ -12,6 +12,7 @@ type Props = {
   onPick?: (lat: number, lon: number) => void;
   className?: string;
   fit?: boolean;
+  dashed?: boolean;
 };
 
 export const LIMA_CENTER: [number, number] = [-12.0464, -77.0428];
@@ -32,6 +33,7 @@ export function MapCanvas({
   onPick,
   className,
   fit = true,
+  dashed = false,
 }: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<import("leaflet").Map | null>(null);
@@ -104,7 +106,12 @@ export function MapCanvas({
       const bounds: Array<[number, number]> = [];
 
       if (geometry.length > 1) {
-        L.polyline(geometry, { color: "#C44C58", weight: 4, opacity: 0.9 }).addTo(layers);
+        L.polyline(geometry, {
+          color: "#C44C58",
+          weight: dashed ? 3 : 4,
+          opacity: dashed ? 0.6 : 0.9,
+          dashArray: dashed ? "8 8" : undefined,
+        }).addTo(layers);
         bounds.push(...geometry);
       }
 
@@ -132,7 +139,8 @@ export function MapCanvas({
     return () => {
       cancelled = true;
     };
-  }, [ready, pointsKey, geometryKey, fit]);
+  }, [ready, pointsKey, geometryKey, fit, dashed]);
 
-  return <div ref={containerRef} className={className ? `map-canvas ${className}` : "map-canvas"} />;
+  const classes = ["map-canvas", onPick ? "map-canvas--pick" : "", className].filter(Boolean).join(" ");
+  return <div ref={containerRef} className={classes} />;
 }

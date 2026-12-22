@@ -149,11 +149,41 @@ export function QuoteForm() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [minDate, setMinDate] = useState("");
+  const [pickMode, setPickMode] = useState<"origin" | "destination" | { stopId: string }>("origin");
+  const [locating, setLocating] = useState(false);
 
   useEffect(() => {
     const today = todayInSiteZone();
     setMinDate(today);
     setDate((current) => current || today);
+  }, []);
+
+  useEffect(() => {
+    if (originPoint || origin.trim()) return;
+    if (!("geolocation" in navigator)) return;
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+        try {
+          const res = await fetch(`/api/geo/reverse?lat=${lat}&lng=${lon}`);
+          const data = (await res.json()) as { ok: boolean; point?: MapPoint };
+          const label = data.ok && data.point?.label ? data.point.label : "Mi ubicación actual";
+          setOrigin(label);
+          setOriginPoint({ lat, lon, label });
+          setPickMode("destination");
+        } catch {
+          setOrigin("Mi ubicación actual");
+          setOriginPoint({ lat, lon, label: "Mi ubicación actual" });
+          setPickMode("destination");
+        } finally {
+          setLocating(false);
+        }
+      },
+      () => setLocating(false),
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 },
+    );
   }, []);
 
   const pickupAt = `${date}T${time}`;
@@ -176,7 +206,75 @@ export function QuoteForm() {
 
   function removeStop(id: string) {
     setStops((current) => current.filter((s) => s.id !== id));
+    setPickMode((current) => (typeof current !== "string" && current.stopId === id ? "destination" : current));
   }
+
+  async function reversePlace(lat: number, lon: number): Promise<MapPoint> {
+    try {
+      const res = await fetch(`/api/geo/reverse?lat=${lat}&lng=${lon}`);
+      const data = (await res.json()) as { ok: boolean; point?: MapPoint };
+      if (res.ok && data.ok && data.point?.label) {
+        return { lat, lon, label: data.point.label };
+      }
+    } catch {
+      // Keep the coordinates even if reverse geocoding fails.
+    }
+    return { lat, lon, label: `Punto en el mapa (${lat.toFixed(5)}, ${lon.toFixed(5)})` };
+  }
+
+  async function handleMapPick(lat: number, lon: number) {
+    const place = await reversePlace(lat, lon);
+    if (pickMode === "origin") {
+      setOrigin(place.label ?? "");
+      setOriginPoint(place);
+      setPickMode("destination");
+      return;
+    }
+    if (pickMode === "destination") {
+      setDestination(place.label ?? "");
+      setDestinationPoint(place);
+      return;
+    }
+    updateStop(pickMode.stopId, { value: place.label ?? "", point: place });
+  }
+
+  function useMyLocation() {
+    if (!("geolocation" in navigator)) return;
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const place = await reversePlace(pos.coords.latitude, pos.coords.longitude);
+        setOrigin(place.label ?? "");
+        setOriginPoint(place);
+        setPickMode("destination");
+        setLocating(false);
+      },
+      () => setLocating(false),
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 },
+    );
+  }
+
+  function focusMap(mode: "origin" | "destination" | { stopId: string }) {
+    setPickMode(mode);
+    document.getElementById("quote-map")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  function addStop() {
+    if (stops.length >= MAX_STOPS) return;
+    const stop = newStop();
+    setStops((current) => [...current, stop]);
+    setPickMode({ stopId: stop.id });
+  }
+
+  function isPickMode(mode: "origin" | "destination" | { stopId: string }): boolean {
+    if (typeof pickMode === "string" && typeof mode === "string") return pickMode === mode;
+    if (typeof pickMode !== "string" && typeof mode !== "string") return pickMode.stopId === mode.stopId;
+    return false;
+  }
+
+  const pickLabel = typeof pickMode === "string"
+    ? pickMode === "origin" ? "el recojo" : "el destino"
+    : `la parada ${stops.findIndex((s) => s.id === pickMode.stopId) + 1}`;
 
   async function requestQuote(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -294,6 +392,8 @@ export function QuoteForm() {
   }
 
   const routeStops = quote?.stops ?? activeStops().map((s) => s.point).filter((p): p is MapPoint => p !== null);
+  const previewPoints = [originPoint, ...routeStops, destinationPoint].filter((p): p is MapPoint => p !== null);
+  const previewGeometry: Array<[number, number]> = previewPoints.map((p) => [p.lat, p.lon]);
   const today = minDate || todayInSiteZone();
   const tomorrow = today ? dateWithOffset(today, 1) : "";
   const quickTimes = ["06:00", "08:00", "10:00", "14:00", "18:00", "21:00"];
@@ -308,6 +408,58 @@ export function QuoteForm() {
       <div className="quote__body">
         {step === "quote" ? (
           <form onSubmit={requestQuote} noValidate>
+            <div className="quote__planner" id="quote-map">
+              <div className="quote__planner-top">
+                <span className="quote__planner-title">Marca tu ruta en el mapa</span>
+                <button
+                  type="button"
+                  className="btn btn--small"
+                  onClick={useMyLocation}
+                  disabled={locating}
+                >
+                  {locating ? "Ubicando…" : "Usar mi ubicación"}
+                </button>
+              </div>
+              <div className="quote__map-modes" role="group" aria-label="Punto a marcar en el mapa">
+                <button
+                  type="button"
+                  className={`pick-chip${isPickMode("origin") ? " is-active" : ""}`}
+                  onClick={() => setPickMode("origin")}
+                >
+                  Recojo
+                </button>
+                <button
+                  type="button"
+                  className={`pick-chip${isPickMode("destination") ? " is-active" : ""}`}
+                  onClick={() => setPickMode("destination")}
+                >
+                  Destino
+                </button>
+                {stops.map((stop, index) => (
+                  <button
+                    key={stop.id}
+                    type="button"
+                    className={`pick-chip${isPickMode({ stopId: stop.id }) ? " is-active" : ""}`}
+                    onClick={() => setPickMode({ stopId: stop.id })}
+                  >
+                    Parada {index + 1}
+                  </button>
+                ))}
+              </div>
+              <MapCanvas
+                className="quote__map quote__map--pick"
+                points={previewPoints}
+                geometry={previewGeometry}
+                dashed
+                onPick={handleMapPick}
+                center={originPoint ? [originPoint.lat, originPoint.lon] : undefined}
+              />
+              <p className="quote__map-note">
+                <span>Toca el mapa para marcar <strong>{pickLabel}</strong></span>
+                {previewPoints.length > 1 ? <span>Línea referencial · la ruta exacta se calcula al cotizar</span> : null}
+              </p>
+            </div>
+
             <div className="choice" role="radiogroup" aria-label="Tipo de servicio">
               <label>
                 <input
@@ -337,6 +489,11 @@ export function QuoteForm() {
                 point={originPoint}
                 onChange={setOrigin}
                 onPointChange={setOriginPoint}
+                onFocus={() => setPickMode("origin")}
+                onMapFocus={() => focusMap("origin")}
+                onLocate={useMyLocation}
+                locating={locating}
+                active={isPickMode("origin")}
                 full
               />
 
@@ -347,6 +504,9 @@ export function QuoteForm() {
                 point={destinationPoint}
                 onChange={setDestination}
                 onPointChange={setDestinationPoint}
+                onFocus={() => setPickMode("destination")}
+                onMapFocus={() => focusMap("destination")}
+                active={isPickMode("destination")}
                 full
               />
 
@@ -356,7 +516,7 @@ export function QuoteForm() {
                   <button
                     type="button"
                     className="btn btn--small"
-                    onClick={() => setStops((current) => (current.length < MAX_STOPS ? [...current, newStop()] : current))}
+                    onClick={addStop}
                     disabled={stops.length >= MAX_STOPS}
                   >
                     + Agregar parada
@@ -386,6 +546,9 @@ export function QuoteForm() {
                     point={stop.point}
                     onChange={(value) => updateStop(stop.id, { value, point: stop.point && value === stop.point.label ? stop.point : null })}
                     onPointChange={(point) => updateStop(stop.id, { point, value: point?.label ?? stop.value })}
+                    onFocus={() => setPickMode({ stopId: stop.id })}
+                    onMapFocus={() => focusMap({ stopId: stop.id })}
+                    active={isPickMode({ stopId: stop.id })}
                     full
                   />
                 </div>
@@ -488,7 +651,7 @@ export function QuoteForm() {
               </button>
             </div>
             <p className="quote__hint">
-              Elige una dirección de la lista o marca el punto exacto en el mapa. Si tienes paradas, agrégalas y el precio se calcula con la ruta completa.
+              Partimos de tu ubicación actual. Toca el mapa o escribe la dirección para ajustar recojo y destino; si tienes paradas, agrégalas y el precio se calcula con la ruta completa.
             </p>
           </form>
         ) : (
