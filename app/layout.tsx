@@ -8,6 +8,9 @@ export const metadata: Metadata = {
   title: `${site.name}, traslados privados en ${site.city}`,
   description: `Reserva tu traslado privado en ${site.city} con precio cerrado antes de subir. Pago con Yape o Plin y coordinación por WhatsApp.`,
   alternates: { canonical: "/" },
+  applicationName: site.name,
+  appleWebApp: { capable: true, title: site.name, statusBarStyle: "default" },
+  formatDetection: { telephone: true },
   openGraph: {
     title: `${site.name}, traslados privados en ${site.city}`,
     description: "Cotiza, reserva y paga tu traslado con Yape o Plin.",
